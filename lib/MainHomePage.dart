@@ -1,5 +1,6 @@
-import 'package:dns_checker/entity/DnsResolver.dart';
+import 'package:dns_checker/ext/StringExt.dart';
 import 'package:dns_checker/provider/DnsProvider.dart';
+import 'package:dns_checker/vo/DnsResolverVo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
@@ -16,26 +17,25 @@ class MainHomePage extends StatefulWidget {
 
 class _MainHomeState extends State<MainHomePage> {
   //检查线程数
-  TextEditingController _threadCountCtrl = TextEditingController();
+  final TextEditingController _threadCountCtrl = TextEditingController();
 
   //检查次数
-  TextEditingController _checkCountCtrl = TextEditingController();
+  final TextEditingController _checkCountCtrl = TextEditingController();
 
   //域名
-  TextEditingController _domainEditCtrl = TextEditingController();
+  final TextEditingController _domainEditCtrl = TextEditingController();
 
   //超时时间
-  TextEditingController _timeoutEditCtrl = TextEditingController();
-
-  var _filterNoLog = false;
+  final TextEditingController _timeoutEditCtrl = TextEditingController();
 
   var _isTestStarted = false;
 
-  var _noContentFilter = false;
 
-  var _useTcp = true;
-  var _useUDP = true;
-  var _useDoh = true;
+  @override
+  void initState() {
+    super.initState();
+    _addObservers();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,9 +91,11 @@ class _MainHomeState extends State<MainHomePage> {
     );
   }
 
+  void loadSettings() {}
+
   Widget _buildDnsTable() {
     final dnsProvider = context.watch<DnsProvider>();
-    final dnsResolvers = dnsProvider.filteredResolvers;
+    final dnsResolverVos = dnsProvider.filteredResolverVos;
 
     final titleRow = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -110,7 +112,7 @@ class _MainHomeState extends State<MainHomePage> {
         ),
 
         Container(
-          width: 100,
+          width: 150,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -121,7 +123,7 @@ class _MainHomeState extends State<MainHomePage> {
         ),
 
         Container(
-          width: 100,
+          width: 150,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -131,7 +133,7 @@ class _MainHomeState extends State<MainHomePage> {
           child: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
         ),
         Container(
-          width: 100,
+          width: 150,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -144,10 +146,10 @@ class _MainHomeState extends State<MainHomePage> {
     );
 
     final listView = ListView.builder(
-      itemCount: dnsResolvers.length,
+      itemCount: dnsResolverVos.length,
       itemBuilder: (context, index) {
-        final resolver = dnsResolvers[index];
-        return _buildServerItem(index, resolver);
+        final resolverVo = dnsResolverVos[index];
+        return _buildServerItem(index, resolverVo);
       },
     );
 
@@ -156,7 +158,7 @@ class _MainHomeState extends State<MainHomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text("总数量：${dnsResolvers.length}"),
+          Text("总数量：${dnsResolverVos.length}"),
           SizedBox(height: 12),
           titleRow,
           Expanded(child: listView),
@@ -165,7 +167,7 @@ class _MainHomeState extends State<MainHomePage> {
     );
   }
 
-  Widget _buildServerItem(int index, DnsResolver resolver) {
+  Widget _buildServerItem(int index, DnsResolverVo resolverVo) {
     // resolver.dnsServers[0].
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -177,34 +179,40 @@ class _MainHomeState extends State<MainHomePage> {
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text(resolver.name),
+          child: Text(resolverVo.resolver.name),
         ),
         Container(
-          width: 100,
+          width: 150,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text("---"),
+          child: Text(
+            "${resolverVo.result.tcpTestResult.min} / ${resolverVo.result.tcpTestResult.max} / ${resolverVo.result.tcpTestResult.average} / ${(resolverVo.result.tcpTestResult.packageLostRate * 100).toInt()}%",
+          ),
         ),
         Container(
-          width: 100,
+          width: 150,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text("---"),
+          child: Text(
+            "${resolverVo.result.udpTestResult.min} / ${resolverVo.result.tcpTestResult.max} / ${resolverVo.result.tcpTestResult.average} / ${(resolverVo.result.tcpTestResult.packageLostRate * 100).toInt()}%",
+          ),
         ),
         Container(
-          width: 100,
+          width: 150,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text("---"),
+          child: Text(
+            "${resolverVo.result.dohTestResult.min} / ${resolverVo.result.tcpTestResult.max} / ${resolverVo.result.tcpTestResult.average} / ${(resolverVo.result.tcpTestResult.packageLostRate * 100).toInt()}%",
+          ),
         ),
       ],
     );
@@ -391,6 +399,8 @@ class _MainHomeState extends State<MainHomePage> {
   }
 
   Widget _buildTestItemsRow() {
+    final dnsProvider = context.read<DnsProvider>();
+
     var filterRow = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -400,45 +410,56 @@ class _MainHomeState extends State<MainHomePage> {
 
         Text("TCP:"),
         SizedBox(width: 4),
-        Checkbox(
-          value: _useTcp,
-          onChanged: !_isTestStarted
-              ? (it) {
-                  setState(() {
-                    _useTcp = it == true;
-                  });
-                }
-              : null,
+        Selector<DnsProvider, bool>(
+          selector: (context, dnsProvider) => dnsProvider.testTcp,
+          builder: (context, testTcp, child) {
+            return Checkbox(
+              value: testTcp,
+              onChanged: _isTestStarted
+                  ? null
+                  : (it) {
+                      // dnsProvider.updateConfig(testUdp: it == true);
+                      context.read<DnsProvider>().updateConfig(testTcp: it == true);
+                    },
+            );
+          },
         ),
 
         SizedBox(width: 12),
 
         Text("UDP:"),
         SizedBox(width: 4),
-        Checkbox(
-          value: _useUDP,
-          onChanged: _isTestStarted
-              ? null
-              : (it) {
-                  setState(() {
-                    _useUDP = it == true;
-                  });
-                },
+        Selector<DnsProvider, bool>(
+          selector: (context, dnsProvider) => dnsProvider.testUdp,
+          builder: (context, testUdp, child) {
+            return Checkbox(
+              value: testUdp,
+              onChanged: _isTestStarted
+                  ? null
+                  : (it) {
+                      // dnsProvider.updateConfig(testUdp: it == true);
+                      context.read<DnsProvider>().updateConfig(testUdp: it == true);
+                    },
+            );
+          },
         ),
 
         SizedBox(width: 12),
 
         Text("DoH:"),
         SizedBox(width: 4),
-        Checkbox(
-          value: _useDoh,
-          onChanged: _isTestStarted
-              ? null
-              : (it) {
-                  setState(() {
-                    _useDoh = it == true;
-                  });
-                },
+        Selector<DnsProvider, bool>(
+          selector: (context, dnsProvider) => dnsProvider.testDoH,
+          builder: (context, testDoH, child) {
+            return Checkbox(
+              value: testDoH,
+              onChanged: _isTestStarted
+                  ? null
+                  : (it) {
+                      dnsProvider.updateConfig(testDoH: it == true);
+                    },
+            );
+          },
         ),
       ],
     );
@@ -461,30 +482,36 @@ class _MainHomeState extends State<MainHomePage> {
 
         Text("NoLog:"),
         SizedBox(width: 4),
-        Checkbox(
-          value: _filterNoLog,
-          onChanged: _isTestStarted
-              ? null
-              : (it) {
-                  setState(() {
-                    _filterNoLog = it == true;
-                    context.read<DnsProvider>().updateFilter(filterNoLog: it == true);
-                  });
-                },
+        Selector<DnsProvider, bool>(
+          selector: (context, dnsProvider) => dnsProvider.filterNoLog,
+          builder: (context, noLog, child) {
+            return Checkbox(
+              value: noLog,
+              onChanged: _isTestStarted
+                  ? null
+                  : (it) {
+                      // dnsProvider.updateConfig(testUdp: it == true);
+                      context.read<DnsProvider>().updateConfig(noLog: it == true);
+                    },
+            );
+          },
         ),
         SizedBox(width: 16),
         Text("NoFilter:"),
         SizedBox(width: 4),
-        Checkbox(
-          value: _noContentFilter,
-          onChanged: _isTestStarted
-              ? null
-              : (it) {
-                  setState(() {
-                    _noContentFilter = it == true;
-                    context.read<DnsProvider>().updateFilter(noContentFilter: it == true);
-                  });
-                },
+        Selector<DnsProvider, bool>(
+          selector: (context, dnsProvider) => dnsProvider.noContentFilter,
+          builder: (context, noContentFilter, child) {
+            return Checkbox(
+              value: noContentFilter,
+              onChanged: _isTestStarted
+                  ? null
+                  : (it) {
+                      // dnsProvider.updateConfig(testUdp: it == true);
+                      context.read<DnsProvider>().updateConfig(noFilter: it == true);
+                    },
+            );
+          },
         ),
       ],
     );
@@ -492,12 +519,22 @@ class _MainHomeState extends State<MainHomePage> {
     return Container(padding: EdgeInsets.all(4), child: filterRow);
   }
 
-  int _checkItemsCount() {
-    var count = 0;
-    if (_useTcp) count++;
-    if (_useUDP) count++;
-    if (_useDoh) count++;
+  void _addObservers() {
+    final dnsProvider = context.read<DnsProvider>();
+    _domainEditCtrl.addListener(() {
+      dnsProvider.updateConfig(domain: _domainEditCtrl.text.trim());
+    });
 
-    return count;
+    _threadCountCtrl.addListener(() {
+      dnsProvider.updateConfig(threadCount: _threadCountCtrl.text.toInt(3));
+    });
+
+    _timeoutEditCtrl.addListener(() {
+      dnsProvider.updateConfig(timeout: _timeoutEditCtrl.text.toInt(3));
+    });
+
+    _checkCountCtrl.addListener(() {
+      dnsProvider.updateConfig(testCount: _checkCountCtrl.text.toInt(3));
+    });
   }
 }

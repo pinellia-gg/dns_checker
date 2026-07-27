@@ -32,4 +32,16 @@ class FileUtil {
 
     return content;
   }
+
+  static String readStringSync(String path) {
+    var content = "";
+
+    try {
+      content = File(path).readAsStringSync();
+    } catch (e, stacktrace) {
+      Logger.eLog(tag, "read file $path failed", error: e, stacktrace: stacktrace);
+    }
+
+    return content;
+  }
 }
