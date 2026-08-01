@@ -279,18 +279,25 @@ class _MainHomeState extends State<MainHomePage> {
       lostColor = Colors.grey;
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(_latencyToText(min), style: const TextStyle(color: Colors.green)),
-        const Text(" / "),
-        Text(_latencyToText(max), style: const TextStyle(color: Colors.orange)),
-        const Text(" / "),
-        Text(_latencyToText(average), style: const TextStyle(color: Colors.blue)),
-        const Text(" / "),
-        Text("${(lostRate * 100).toInt()}%", style: TextStyle(color: lostColor)),
-      ],
+    return Tooltip(
+      message:
+          "最小延迟：${_latencyToText(min)} ms\n最大延迟：${_latencyToText(max)} ms\n平均延迟：${_latencyToText(average)} ms\n丢包率：${(lostRate * 100).toInt()}%",
+      preferBelow: true,
+      verticalOffset: 20,
+      waitDuration: const Duration(milliseconds: 300),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(_latencyToText(min), style: const TextStyle(color: Colors.green)),
+          const Text(" / "),
+          Text(_latencyToText(max), style: const TextStyle(color: Colors.orange)),
+          const Text(" / "),
+          Text(_latencyToText(average), style: const TextStyle(color: Colors.blue)),
+          const Text(" / "),
+          Text("${(lostRate * 100).toInt()}%", style: TextStyle(color: lostColor)),
+        ],
+      ),
     );
   }
 
