@@ -71,7 +71,7 @@ class ConfigManager {
   }) {
     _appConfig
       ..testDomain = domain.orEmpty().trim().isNotEmpty ? domain.orEmpty().trim() : "www.google.com"
-      ..singleProtocolTimeout = timeout ?? 3
+      ..singleProtocolTimeout = timeout ?? 3000
       ..testThreads = threadCount ?? 3
       ..testCount = testCount ?? 3
       ..testTCP = testTcp ?? true
@@ -81,5 +81,26 @@ class ConfigManager {
       ..noFilter = noFilter ?? true;
 
     _saveConfig();
+  }
+
+  void save(String key, dynamic value) {
+    _appConfig.data[key] = value.toString();
+
+    _saveConfig();
+  }
+
+  int readInt(String key, {int defaultValue = 0}) {
+    final v = _appConfig.data[key];
+    return v != null ? v.toInt(defaultValue) : defaultValue;
+  }
+
+  String readString(String key, {String defaultValue = ""}) {
+    final v = _appConfig.data[key];
+    return v ?? defaultValue;
+  }
+
+  double readDouble(String key, {double defaultValue = 0}) {
+    final v = _appConfig.data[key];
+    return v != null ? v.toDouble(defaultValue) : defaultValue;
   }
 }

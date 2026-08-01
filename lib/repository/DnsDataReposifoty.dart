@@ -5,6 +5,8 @@ import 'package:dns_checker/ext/ResponseExt.dart';
 import 'package:dns_checker/util/FileUtil.dart';
 import 'package:dns_checker/util/Logger.dart';
 
+import '../native/dns_hickory_ffi.dart';
+
 class DnsDataRepository {
   final String tag = "DnsRep";
 
@@ -17,7 +19,10 @@ class DnsDataRepository {
 
   final _dio = Dio();
 
-  final _path = "${Directory.current.path}${Platform.pathSeparator}dnscrypt-resolvers${Platform.pathSeparator}";
+  final _path =
+      "${Directory.current.path}${Platform.pathSeparator}data${Platform.pathSeparator}dnscrypt-resolvers${Platform.pathSeparator}";
+
+  final _bridge = HickoryDnsBridge();
 
   DnsDataRepository();
 
@@ -55,5 +60,41 @@ class DnsDataRepository {
     final content = await FileUtil.readString("$_path${Platform.pathSeparator}public-resolver.md");
 
     return content;
+  }
+
+  Future<DnsProbeResult?> testDns(
+    DnsProtocol protocol,
+    String serverIp,
+    String serverName,
+    String queryDomain, {
+    int? serverPort,
+    bool dnssec = false,
+    int timeoutMs = 3000,
+  }) async {
+    try {
+      final result = await _bridge.probe(
+        DnsProbeRequest(
+          protocol: protocol,
+          serverIp: serverIp,
+          serverPort: serverPort,
+          serverName: serverName,
+          queryName: queryDomain,
+          dnssecValidate: dnssec,
+          timeoutMs: timeoutMs,
+        ),
+      );
+
+      return result;
+    } catch (e, stack) {
+      Logger.eLog(
+        tag,
+        "$protocol query failed for serverIp:$serverIp, serverPort:$serverPort, serverName:$serverName, queryDomain:$queryDomain," +
+            "timeout:$timeoutMs,  dnssec:$dnssec",
+        error: e,
+        stacktrace: stack,
+      );
+
+      return null;
+    }
   }
 }

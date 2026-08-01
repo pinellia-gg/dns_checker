@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dns_checker/util/DnsStampUtil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +12,8 @@ void main() {
     expect(server['protocolId'], 0x02);
     expect(server['protocol'], 'DoH');
     expect(server['address'], '[2001:8b0::2022]');
+    expect(server['serverIp'], '2001:8b0::2022');
+    expect(server['serverPort'], isNull);
     expect(server['isIpv4'], false);
     expect(server['hostname'], 'dns.aa.net.uk');
     expect(server['path'], '/dns-query');
@@ -28,6 +32,8 @@ void main() {
 
     expect(server['protocol'], 'DNSCrypt');
     expect(server['address'], '94.140.14.14:5443');
+    expect(server['serverIp'], '94.140.14.14');
+    expect(server['serverPort'], 5443);
     expect(server['providerName'], '2.dnscrypt.default.ns1.adguard.com');
     expect((server['publicKey'] as String).length, 64);
     expect(server['dnssec'], true);
@@ -42,7 +48,23 @@ void main() {
     );
 
     expect(server['address'], '217.169.20.22');
+    expect(server['serverIp'], '217.169.20.22');
+    expect(server['serverPort'], isNull);
     expect(server['isIpv4'], true);
+  });
+
+  test('splits the custom port from a bracketed IPv6 endpoint', () {
+    const address = '[2001:db8::53]:5353';
+    final addressBytes = utf8.encode(address);
+    final stamp =
+        'sdns://${base64Url.encode([0x00, ...List<int>.filled(8, 0), addressBytes.length, ...addressBytes]).replaceAll('=', '')}';
+
+    final server = DnsStampUtil.parse(stamp);
+
+    expect(server['address'], address);
+    expect(server['serverIp'], '2001:db8::53');
+    expect(server['serverPort'], 5353);
+    expect(server['isIpv4'], false);
   });
 
   test('rejects malformed stamps', () {

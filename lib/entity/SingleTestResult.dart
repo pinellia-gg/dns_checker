@@ -31,7 +31,7 @@ class SingleTestResult {
   int minLatency() {
     if (list.isEmpty) {
       _min = 0;
-    } else if (_min == VALUE_NOT_CALCULATE) {
+    } else {
       final finalList = list.where((it) {
         return it > 0 && it < IntExt.maxValue();
       }).toList();
@@ -47,7 +47,7 @@ class SingleTestResult {
   int maxLatency() {
     if (list.isEmpty) {
       _max = 0;
-    } else if (_max == VALUE_NOT_CALCULATE) {
+    } else {
       final finalList = list.where((it) {
         return it > 0 && it < IntExt.maxValue();
       }).toList();
@@ -63,7 +63,7 @@ class SingleTestResult {
   int avaLatency() {
     if (list.isEmpty) {
       _average = 0;
-    } else if (_average == VALUE_NOT_CALCULATE) {
+    } else {
       final finalList = list.where((it) {
         return it > 0 && it < IntExt.maxValue();
       }).toList();
@@ -85,7 +85,7 @@ class SingleTestResult {
   double lostRate() {
     if (list.isEmpty) {
       _packageLostRate = 0;
-    } else if (_packageLostRate == VALUE_NOT_CALCULATE.toDouble()) {
+    } else {
       final totalCount = list.length;
       final lostCount = list.where((it) {
         return it == VALUE_TIMEOUT;

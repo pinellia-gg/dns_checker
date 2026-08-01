@@ -10,6 +10,8 @@ DnsServer _$DnsServerFromJson(Map<String, dynamic> json) => DnsServer()
   ..isIpv4 = json['isIpv4'] as bool
   ..hostname = json['hostname'] as String
   ..address = json['address'] as String
+  ..serverIp = json['serverIp'] as String
+  ..serverPort = (json['serverPort'] as num?)?.toInt()
   ..supportDoT = json['supportDoT'] as bool
   ..supportDoH = json['supportDoH'] as bool
   ..supportDoQ = json['supportDoQ'] as bool
@@ -24,6 +26,8 @@ Map<String, dynamic> _$DnsServerToJson(DnsServer instance) => <String, dynamic>{
   'isIpv4': instance.isIpv4,
   'hostname': instance.hostname,
   'address': instance.address,
+  'serverIp': instance.serverIp,
+  'serverPort': instance.serverPort,
   'supportDoT': instance.supportDoT,
   'supportDoH': instance.supportDoH,
   'supportDoQ': instance.supportDoQ,
@@ -42,6 +46,8 @@ const _$DnsServerJsonSchema = {
     'isIpv4': {'type': 'boolean'},
     'hostname': {'type': 'string'},
     'address': {'type': 'string'},
+    'serverIp': {'type': 'string'},
+    'serverPort': {'type': 'integer'},
     'supportDoT': {'type': 'boolean'},
     'supportDoH': {'type': 'boolean'},
     'supportDoQ': {'type': 'boolean'},

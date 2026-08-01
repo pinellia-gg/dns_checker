@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:core';
 
 import 'package:json_annotation/json_annotation.dart';
@@ -15,6 +16,8 @@ class AppConfig {
   bool testDoH = true;
   bool noLog = false;
   bool noFilter = false;
+  int lastDownloadDataTime = 0;
+  Map<String,String> data = HashMap();
 
   AppConfig();
 

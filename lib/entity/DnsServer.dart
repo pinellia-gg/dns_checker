@@ -13,6 +13,10 @@ class DnsServer {
 
   String address = "";
 
+  String serverIp = "";
+
+  int? serverPort;
+
   bool supportDoT = false;
 
   bool supportDoH = false;
@@ -40,6 +44,8 @@ class DnsServer {
     dnsServer.isIpv4 = map["isIpv4"] ?? false;
     dnsServer.hostname = map["hostname"] ?? '';
     dnsServer.address = map["address"] ?? '';
+    dnsServer.serverIp = map["serverIp"] ?? '';
+    dnsServer.serverPort = map["serverPort"];
     dnsServer.noLog = map["noLog"] ?? false;
     dnsServer.protocol = map["protocol"] ?? "";
     dnsServer.noFilter = map["noFilter"] ?? false;
@@ -52,7 +58,8 @@ class DnsServer {
     return dnsServer;
   }
 
-  factory DnsServer.fromJson(Map<String, dynamic> json) => _$DnsServerFromJson(json);
+  factory DnsServer.fromJson(Map<String, dynamic> json) =>
+      _$DnsServerFromJson(json);
 
   Map<String, dynamic> toJson() => _$DnsServerToJson(this);
 }

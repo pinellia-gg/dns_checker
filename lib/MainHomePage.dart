@@ -30,10 +30,10 @@ class _MainHomeState extends State<MainHomePage> {
 
   var _isTestStarted = false;
 
-
   @override
   void initState() {
     super.initState();
+    loadSettings();
     _addObservers();
   }
 
@@ -59,16 +59,24 @@ class _MainHomeState extends State<MainHomePage> {
         SizedBox(height: 1),
         Align(
           alignment: Alignment.centerLeft,
-          child: ElevatedButton(
-            onPressed: () {
-              // context.read<DnsProvider>().startTest();
-              dnsProvider.startTest();
+          child: Selector<DnsProvider, bool>(
+            selector: (context, dnsProvider) => dnsProvider.isTesting,
+            builder: (context, isTesting, child) {
+              return ElevatedButton(
+                onPressed: () {
+                  if (!isTesting) {
+                    dnsProvider.startTest();
+                  } else {
+                    dnsProvider.stopTest();
+                  }
+                },
+                child: Consumer<DnsProvider>(
+                  builder: (context, dnsProvider, child) {
+                    return Text(dnsProvider.isTesting ? "停止测试" : "开始测试");
+                  },
+                ),
+              );
             },
-            child: Consumer<DnsProvider>(
-              builder: (context, dnsProvider, child) {
-                return Text(dnsProvider.isTesting ? "停止测试" : "开始测试");
-              },
-            ),
           ),
         ),
       ],
@@ -76,6 +84,7 @@ class _MainHomeState extends State<MainHomePage> {
 
     return Container(
       padding: EdgeInsets.all(3),
+      color: Colors.white,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -91,7 +100,13 @@ class _MainHomeState extends State<MainHomePage> {
     );
   }
 
-  void loadSettings() {}
+  void loadSettings() {
+    final dnsProvider = context.read<DnsProvider>();
+    _domainEditCtrl.text = dnsProvider.domain;
+    _threadCountCtrl.text = "${dnsProvider.threadCount}";
+    _checkCountCtrl.text = "${dnsProvider.testCount}";
+    _timeoutEditCtrl.text = "${dnsProvider.timeout}";
+  }
 
   Widget _buildDnsTable() {
     final dnsProvider = context.watch<DnsProvider>();
@@ -101,7 +116,7 @@ class _MainHomeState extends State<MainHomePage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 350,
+          width: 400,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -112,7 +127,7 @@ class _MainHomeState extends State<MainHomePage> {
         ),
 
         Container(
-          width: 150,
+          width: 250,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -123,7 +138,7 @@ class _MainHomeState extends State<MainHomePage> {
         ),
 
         Container(
-          width: 150,
+          width: 250,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -133,7 +148,7 @@ class _MainHomeState extends State<MainHomePage> {
           child: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
         ),
         Container(
-          width: 150,
+          width: 250,
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -145,13 +160,13 @@ class _MainHomeState extends State<MainHomePage> {
       ],
     );
 
-    final listView = ListView.builder(
+    /*    final listView = ListView.builder(
       itemCount: dnsResolverVos.length,
       itemBuilder: (context, index) {
         final resolverVo = dnsResolverVos[index];
         return _buildServerItem(index, resolverVo);
       },
-    );
+    );*/
 
     return Container(
       padding: EdgeInsets.all(8),
@@ -161,7 +176,20 @@ class _MainHomeState extends State<MainHomePage> {
           Text("总数量：${dnsResolverVos.length}"),
           SizedBox(height: 12),
           titleRow,
-          Expanded(child: listView),
+          Expanded(
+            child: Consumer<DnsProvider>(
+              builder: (context, dnsProvider, child) {
+                final voList = dnsProvider.filteredResolverVos;
+                return ListView.builder(
+                  itemCount: voList.length,
+                  itemBuilder: (context, index) {
+                    final resolverVo = voList[index];
+                    return _buildServerItem(index, resolverVo);
+                  },
+                );
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -170,10 +198,11 @@ class _MainHomeState extends State<MainHomePage> {
   Widget _buildServerItem(int index, DnsResolverVo resolverVo) {
     // resolver.dnsServers[0].
     final row = Row(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 350,
+          width: 400,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
@@ -182,45 +211,86 @@ class _MainHomeState extends State<MainHomePage> {
           child: Text(resolverVo.resolver.name),
         ),
         Container(
-          width: 150,
+          width: 250,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text(
-            "${resolverVo.result.tcpTestResult.min} / ${resolverVo.result.tcpTestResult.max} / ${resolverVo.result.tcpTestResult.average} / ${(resolverVo.result.tcpTestResult.packageLostRate * 100).toInt()}%",
+          child: _buildLatencyResult(
+            min: resolverVo.result.tcpTestResult.min,
+            max: resolverVo.result.tcpTestResult.max,
+            average: resolverVo.result.tcpTestResult.average,
+            lostRate: resolverVo.result.tcpTestResult.packageLostRate,
           ),
         ),
         Container(
-          width: 150,
+          width: 250,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text(
-            "${resolverVo.result.udpTestResult.min} / ${resolverVo.result.tcpTestResult.max} / ${resolverVo.result.tcpTestResult.average} / ${(resolverVo.result.tcpTestResult.packageLostRate * 100).toInt()}%",
+          child: _buildLatencyResult(
+            min: resolverVo.result.udpTestResult.min,
+            max: resolverVo.result.udpTestResult.max,
+            average: resolverVo.result.udpTestResult.average,
+            lostRate: resolverVo.result.udpTestResult.packageLostRate,
           ),
         ),
         Container(
-          width: 150,
+          width: 250,
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text(
-            "${resolverVo.result.dohTestResult.min} / ${resolverVo.result.tcpTestResult.max} / ${resolverVo.result.tcpTestResult.average} / ${(resolverVo.result.tcpTestResult.packageLostRate * 100).toInt()}%",
+          child: _buildLatencyResult(
+            min: resolverVo.result.dohTestResult.min,
+            max: resolverVo.result.dohTestResult.max,
+            average: resolverVo.result.dohTestResult.average,
+            lostRate: resolverVo.result.dohTestResult.packageLostRate,
           ),
         ),
       ],
     );
 
-    return Container(
+    /*    return Container(
       padding: EdgeInsets.all(0),
       color: (index % 2 != 0) ? Color(0x80dddddd) : Colors.white,
       child: row,
+    );*/
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: EdgeInsets.all(0),
+        color: (index % 2 != 0) ? Color(0x80dddddd) : Colors.white,
+        child: row,
+      ),
+    );
+  }
+
+  Widget _buildLatencyResult({required int min, required int max, required int average, required double lostRate}) {
+    final Color lostColor;
+    if (lostRate > 0) {
+      lostColor = Colors.red;
+    } else {
+      lostColor = Colors.grey;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(_latencyToText(min), style: const TextStyle(color: Colors.green)),
+        const Text(" / "),
+        Text(_latencyToText(max), style: const TextStyle(color: Colors.orange)),
+        const Text(" / "),
+        Text(_latencyToText(average), style: const TextStyle(color: Colors.blue)),
+        const Text(" / "),
+        Text("${(lostRate * 100).toInt()}%", style: TextStyle(color: lostColor)),
+      ],
     );
   }
 
@@ -266,7 +336,7 @@ class _MainHomeState extends State<MainHomePage> {
           width: 100,
           child: TextField(
             controller: _timeoutEditCtrl,
-            maxLength: 2,
+            maxLength: 6,
             maxLines: 1,
             enabled: !_isTestStarted,
             textAlign: TextAlign.center,
@@ -278,7 +348,7 @@ class _MainHomeState extends State<MainHomePage> {
                 ),
               ),
               hint: Text(
-                "3",
+                "3000",
                 style: TextStyle(color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
@@ -530,11 +600,19 @@ class _MainHomeState extends State<MainHomePage> {
     });
 
     _timeoutEditCtrl.addListener(() {
-      dnsProvider.updateConfig(timeout: _timeoutEditCtrl.text.toInt(3));
+      dnsProvider.updateConfig(timeout: _timeoutEditCtrl.text.toInt(3000));
     });
 
     _checkCountCtrl.addListener(() {
       dnsProvider.updateConfig(testCount: _checkCountCtrl.text.toInt(3));
     });
+  }
+
+  String _latencyToText(int latency) {
+    if (latency <= 0) {
+      return "-";
+    }
+
+    return "$latency";
   }
 }

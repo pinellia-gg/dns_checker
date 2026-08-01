@@ -1,12 +1,20 @@
+import 'package:dns_checker/common/ConfigConstants.dart';
 import 'package:dns_checker/common/ConfigManager.dart';
 import 'package:dns_checker/entity/DnsResolver.dart';
 import 'package:dns_checker/entity/DnsServer.dart';
+import 'package:dns_checker/entity/SingleTestResult.dart';
 import 'package:dns_checker/ext/DnsResolverExt.dart';
+import 'package:dns_checker/native/dns_hickory_ffi.dart';
 import 'package:dns_checker/repository/DnsDataReposifoty.dart';
+import 'package:dns_checker/util/Logger.dart';
 import 'package:dns_checker/vo/DnsResolverVo.dart';
 import 'package:flutter/cupertino.dart';
 
+import '../entity/DnsResolverTestResult.dart';
+
 class DnsProvider extends ChangeNotifier {
+  static const String tag = "DnsProvider";
+
   final _dnsRep = DnsDataRepository();
 
   bool isTesting = false;
@@ -15,7 +23,7 @@ class DnsProvider extends ChangeNotifier {
 
   String get domain => _domain;
 
-  int _timeout = 3;
+  int _timeout = 3000;
 
   int get timeout => _timeout;
 
@@ -53,6 +61,9 @@ class DnsProvider extends ChangeNotifier {
 
   List<DnsResolverVo> filteredResolverVos = <DnsResolverVo>[];
 
+  ///停止请求标志
+  bool _requestStop = false;
+
   DnsProvider() {
     _loadSavedConfig();
   }
@@ -75,27 +86,213 @@ class DnsProvider extends ChangeNotifier {
     _checkTestItems();
     _notifyTestStarted();
 
-    bool isSuccess = await _dnsRep.downloadFiles();
+    _clearOldData();
 
-    if (!isSuccess) {
+    _requestStop = false;
+
+    final dataReady = await _checkAndDownloadDnsData();
+    if (!dataReady) {
+      Logger.eLog(tag, "data set not ready");
       _notifyTestFinished();
       return;
     }
+    Logger.iLog(
+      tag,
+      "test started , total servers: ${filteredResolverVos.length}, thread:$_threadCount, timeout:$_timeout, " +
+          "domain:$_domain, tcp:$_testTcp, udp:$_testUdp, doh:$_testDoH, noLog:$_filterNoLog, noFilter:$_noContentFilter",
+    );
+    // await _startTestItems();
 
-    String content = await _dnsRep.readPublicResolversString();
-
-    if (content.isEmpty) {
-      _notifyTestFinished();
-      return;
-    }
-
-    _parseContent(content);
+    await _testByServer();
 
     _notifyTestFinished();
   }
 
+  void _clearOldData() {
+    for (final resolverVo in filteredResolverVos) {
+      resolverVo.result = DnsResolverTestResult();
+    }
+  }
+
+  ///根据协议挨个协议测试
+  Future<void> _startTestItems() async {
+    if (_testTcp) {
+      await _testServersProtocol(DnsProtocol.tcp);
+    }
+
+    if (_testUdp) {
+      await _testServersProtocol(DnsProtocol.udp);
+    }
+
+    if (_testDoH) {
+      await _testServersProtocol(DnsProtocol.doh);
+    }
+
+    return;
+  }
+
+  ///根据服务器，依次测试
+  Future<void> _testByServer() async {
+    final testTasks = <_TestTask>[];
+
+    for (final resolverVo in filteredResolverVos) {
+      if (_testTcp) {
+        for (final dnsServer in resolverVo.resolver.dnsServers) {
+          for (var attempt = 0; attempt < _testCount; attempt++) {
+            testTasks.insert(testTasks.length, _TestTask(resolverVo, dnsServer, DnsProtocol.tcp));
+          }
+        }
+      }
+
+      if (_testUdp) {
+        for (final dnsServer in resolverVo.resolver.dnsServers) {
+          for (var attempt = 0; attempt < _testCount; attempt++) {
+            testTasks.insert(testTasks.length, _TestTask(resolverVo, dnsServer, DnsProtocol.udp));
+          }
+        }
+      }
+
+      if (_testDoH) {
+        for (final dnsServer in resolverVo.resolver.dnsServers) {
+          for (var attempt = 0; attempt < _testCount; attempt++) {
+            testTasks.insert(testTasks.length, _TestTask(resolverVo, dnsServer, DnsProtocol.doh));
+          }
+        }
+      }
+    }
+
+    /*      for (final dnsServer in resolverVo.resolver.dnsServers) {
+        for (var attempt = 0; attempt < _testCount; attempt++) {
+          if (_testTcp) {
+            testTasks.add(_TestTask(resolverVo, dnsServer, DnsProtocol.tcp));
+          }
+
+          if (_testUdp) {
+            testTasks.add(_TestTask(resolverVo, dnsServer, DnsProtocol.udp));
+          }
+
+          if (_testDoH) {
+            testTasks.add(_TestTask(resolverVo, dnsServer, DnsProtocol.doh));
+          }
+        }
+      }
+    }*/
+
+    if (testTasks.isEmpty) return;
+
+    var nextTaskIndex = 0;
+    final workerCount = _threadCount.clamp(1, testTasks.length);
+
+    Future<void> worker() async {
+      while (!_requestStop && nextTaskIndex < testTasks.length) {
+        // Dart 的事件循环会在 await 前同步执行这段代码，因此不会有两个 worker
+        // 取到同一个任务。
+        final task = testTasks[nextTaskIndex++];
+        await _executeTestTask(task);
+        notifyListeners();
+      }
+    }
+
+    await Future.wait(List.generate(workerCount, (_) => worker()));
+  }
+
+  /// 支持TCP、UDP、DOH
+  Future<void> _testServersProtocol(DnsProtocol protocol) async {
+    final testTasks = <_TestTask>[];
+
+    for (final resolverVo in filteredResolverVos) {
+      for (final dnsServer in resolverVo.resolver.dnsServers) {
+        for (var attempt = 0; attempt < _testCount; attempt++) {
+          testTasks.add(_TestTask(resolverVo, dnsServer, protocol));
+        }
+      }
+    }
+
+    if (testTasks.isEmpty) return;
+
+    var nextTaskIndex = 0;
+    final workerCount = _threadCount.clamp(1, testTasks.length);
+
+    Future<void> worker() async {
+      while (!_requestStop && nextTaskIndex < testTasks.length) {
+        // Dart 的事件循环会在 await 前同步执行这段代码，因此不会有两个 worker
+        // 取到同一个任务。
+        final task = testTasks[nextTaskIndex++];
+        await _executeTestTask(task);
+        notifyListeners();
+      }
+    }
+
+    await Future.wait(List.generate(workerCount, (_) => worker()));
+  }
+
+  Future<void> _executeTestTask(_TestTask task) async {
+    // var host = "";
+    // if (task.dnsServer.hostname.isEmpty) {
+    //   host = task.dnsServer.address;
+    // } else {
+    //   host = task.dnsServer.hostname;
+    // }
+
+    final result = await _dnsRep.testDns(
+      task.protocol,
+      task.dnsServer.serverIp,
+      task.dnsServer.hostname,
+      _domain,
+      serverPort: task.dnsServer.serverPort,
+      timeoutMs: _timeout,
+      dnssec: false,
+    );
+
+    // 已经发出的请求无法被 Future 取消；停止后忽略它们返回的结果。
+    if (_requestStop) return;
+
+    final List<int> list;
+    if (task.protocol == DnsProtocol.tcp) {
+      list = task.resolverVo.result.tcpTestResult.list;
+    } else if (task.protocol == DnsProtocol.udp) {
+      list = task.resolverVo.result.udpTestResult.list;
+    } else {
+      list = task.resolverVo.result.dohTestResult.list;
+    }
+
+    if (result == null) {
+      list.add(SingleTestResult.VALUE_TIMEOUT);
+    } else {
+      list.add(result.latencyMs);
+    }
+
+    Logger.dLog(
+      tag,
+      "${task.resolverVo.resolver.name} host:${task.dnsServer.hostname} "
+      "ip:${task.dnsServer.address} ${task.protocol} latency:${result?.latencyMs}",
+    );
+  }
+
+  Future<bool> _checkAndDownloadDnsData() async {
+    final lastDownTime = ConfigManager().readInt(ConfigConstants.KEY_LAST_DOWNLOAD_TIME, defaultValue: 0);
+    final timeDiff = DateTime.now().millisecondsSinceEpoch - lastDownTime;
+    var isSuccess = true;
+
+    if (timeDiff > Duration(days: 1).inMilliseconds) {
+      isSuccess = await _dnsRep.downloadFiles();
+
+      if (isSuccess) {
+        ConfigManager().save(ConfigConstants.KEY_LAST_DOWNLOAD_TIME, DateTime.now().millisecondsSinceEpoch);
+      }
+    }
+
+    if (isSuccess) {
+      String content = await _dnsRep.readPublicResolversString();
+
+      _parseContent(content);
+    }
+
+    return isSuccess;
+  }
+
   void _checkTestItems() {
-    if (_testTcp || _testUdp || _testDoH == false) {
+    if (_testTcp && _testUdp && _testDoH == false) {
       _testTcp = _testUdp = _testDoH = true;
     }
     notifyListeners();
@@ -205,10 +402,10 @@ class DnsProvider extends ChangeNotifier {
     bool? noLog,
     bool? noFilter,
   }) {
-    _domain = domain ?? "www.google.com";
-    _timeout = timeout ?? 3;
-    _threadCount = threadCount ?? 3;
-    _testCount = testCount ?? 3;
+    _domain = domain ?? _domain;
+    _timeout = timeout ?? _timeout;
+    _threadCount = threadCount ?? _threadCount;
+    _testCount = testCount ?? _testCount;
     _testTcp = testTcp ?? _testTcp;
     _testUdp = testUdp ?? _testUdp;
     _testDoH = testDoH ?? _testDoH;
@@ -217,17 +414,29 @@ class DnsProvider extends ChangeNotifier {
     _updateFilterResult();
     notifyListeners();
 
-
     ConfigManager().updateConfig(
-      domain: domain,
-      timeout: timeout,
-      threadCount: threadCount,
-      testCount: testCount,
-      testTcp: testTcp,
-      testUdp: testUdp,
-      testDoH: testDoH,
-      noLog: noLog,
-      noFilter: noFilter,
+      domain: _domain,
+      timeout: _timeout,
+      threadCount: _threadCount,
+      testCount: _testCount,
+      testTcp: _testTcp,
+      testUdp: _testUdp,
+      testDoH: _testDoH,
+      noLog: _filterNoLog,
+      noFilter: _noContentFilter,
     );
   }
+
+  void stopTest() {
+    Logger.iLog(tag, "==STOP TEST==");
+    _requestStop = true;
+  }
+}
+
+class _TestTask {
+  const _TestTask(this.resolverVo, this.dnsServer, this.protocol);
+
+  final DnsProtocol protocol;
+  final DnsResolverVo resolverVo;
+  final DnsServer dnsServer;
 }

@@ -4,8 +4,10 @@ import 'dart:typed_data';
 /// Parses DNS Stamps (<https://dnscrypt.info/stamps-specifications/>).
 ///
 /// [parse] returns a map with the common keys `protocol`, `protocolId`,
-/// `address`, `dnssec`, `noLog`, and `noFilter`. Protocol-specific keys such
-/// as `hostname`, `path`, `publicKey`, `providerName`, `hashes`, and
+/// `address`, `serverIp`, `serverPort`, `dnssec`, `noLog`, and `noFilter`.
+/// `address` preserves the endpoint text from the stamp; `serverIp` and
+/// `serverPort` are its parsed host and optional port. Protocol-specific keys
+/// such as `hostname`, `path`, `publicKey`, `providerName`, `hashes`, and
 /// `bootstrapAddresses` are included when the stamp contains them.
 class DnsStampUtil {
   DnsStampUtil._();
@@ -76,8 +78,7 @@ class DnsStampUtil {
   ) {
     final result = _newResult(stamp, protocolId, 'Plain DNS', reader);
     final address = reader.readLpString('address');
-    result['address'] = address;
-    result['isIpv4'] = _isIpv4Address(address);
+    _setAddress(result, address);
     _finish(reader);
     return result;
   }
@@ -89,8 +90,7 @@ class DnsStampUtil {
   ) {
     final result = _newResult(stamp, protocolId, 'DNSCrypt', reader);
     final address = reader.readLpString('address');
-    result['address'] = address;
-    result['isIpv4'] = _isIpv4Address(address);
+    _setAddress(result, address);
 
     final publicKey = reader.readLpBytes('DNSCrypt public key');
     if (publicKey.length != 32) {
@@ -128,8 +128,7 @@ class DnsStampUtil {
   ) {
     final result = _newResult(stamp, protocolId, protocol, reader);
     final address = reader.readLpString('address');
-    result['address'] = address;
-    result['isIpv4'] = _isIpv4Address(address);
+    _setAddress(result, address);
     result['hashes'] = _readCertificateHashes(reader);
     result['hostname'] = reader.readLpString('hostname');
     if (!reader.isDone) {
@@ -158,13 +157,13 @@ class DnsStampUtil {
   ) {
     final address = reader.readLpString('relay address');
     _finish(reader);
-    return <String, dynamic>{
+    final result = <String, dynamic>{
       'stamp': stamp,
       'protocolId': protocolId,
       'protocol': 'DNSCrypt Relay',
-      'address': address,
-      'isIpv4': _isIpv4Address(address),
     };
+    _setAddress(result, address);
+    return result;
   }
 
   static Map<String, dynamic> _parseOdohRelay(
@@ -204,8 +203,7 @@ class DnsStampUtil {
     Map<String, dynamic> result,
   ) {
     final address = reader.readLpString('address');
-    result['address'] = address;
-    result['isIpv4'] = _isIpv4Address(address);
+    _setAddress(result, address);
     result['hashes'] = _readCertificateHashes(reader);
     result['hostname'] = reader.readLpString('hostname');
     result['path'] = reader.readLpString('path');
@@ -231,12 +229,56 @@ class DnsStampUtil {
     return 'https://$hostname$path';
   }
 
+  static void _setAddress(Map<String, dynamic> result, String address) {
+    final endpoint = _parseEndpoint(address);
+    result['address'] = address;
+    result['serverIp'] = endpoint.host;
+    result['serverPort'] = endpoint.port;
+    result['isIpv4'] = _isIpv4Address(endpoint.host);
+  }
+
+  /// DNS Stamp stores the endpoint as a single string, not as a separate port
+  /// field. IPv6 endpoints with a custom port are bracketed, for example
+  /// `[2001:db8::53]:5353`.
+  static _DnsEndpoint _parseEndpoint(String address) {
+    final endpoint = address.trim();
+    if (endpoint.isEmpty) return const _DnsEndpoint('', null);
+
+    final ipv6Match = RegExp(r'^\[([^\]]+)\](?::(\d+))?$').firstMatch(endpoint);
+    if (ipv6Match != null) {
+      return _DnsEndpoint(
+        ipv6Match.group(1)!,
+        _parsePort(ipv6Match.group(2), endpoint),
+      );
+    }
+
+    // A single colon means either IPv4/hostname plus a port. An IPv6 literal
+    // contains multiple colons and has no explicit port unless bracketed.
+    final firstColon = endpoint.indexOf(':');
+    if (firstColon != -1 && firstColon == endpoint.lastIndexOf(':')) {
+      return _DnsEndpoint(
+        endpoint.substring(0, firstColon),
+        _parsePort(endpoint.substring(firstColon + 1), endpoint),
+      );
+    }
+
+    return _DnsEndpoint(endpoint, null);
+  }
+
+  static int? _parsePort(String? value, String endpoint) {
+    if (value == null) return null;
+
+    final port = int.tryParse(value);
+    if (port == null || port < 1 || port > 65535) {
+      throw FormatException('Invalid port in DNS Stamp address: $endpoint.');
+    }
+    return port;
+  }
+
   static bool? _isIpv4Address(String address) {
     if (address.isEmpty) return null;
 
-    final match = RegExp(
-      r'^(\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?$',
-    ).firstMatch(address);
+    final match = RegExp(r'^(\d{1,3}(?:\.\d{1,3}){3})$').firstMatch(address);
     if (match == null) return false;
 
     return match.group(1)!.split('.').every((part) => int.parse(part) <= 255);
@@ -257,6 +299,13 @@ class DnsStampUtil {
       );
     }
   }
+}
+
+class _DnsEndpoint {
+  const _DnsEndpoint(this.host, this.port);
+
+  final String host;
+  final int? port;
 }
 
 class _DnsStampProperties {

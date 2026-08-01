@@ -1,0 +1,29 @@
+[package]
+name = "dns_checker_core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hickory-resolver = { version = "0.26.1", default-features = false, features = [
+    "tokio",
+    "tls-ring",
+    "https-ring",
+    "quic-ring",
+    "dnssec-ring",
+    "webpki-roots",
+] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.53.1", features = ["rt", "rt-multi-thread", "macros", "net", "io-util"] }
+
+
+
+[profile.dev]
+opt-level = 0
+
+[profile.release]
+opt-level = 3

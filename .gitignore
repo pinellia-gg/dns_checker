@@ -46,3 +46,4 @@ app.*.map.json
 
 dnscrypt-resolvers/
 config.json
+data/

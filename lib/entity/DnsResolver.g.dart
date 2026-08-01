@@ -45,6 +45,8 @@ const _$DnsResolverJsonSchema = {
         'isIpv4': {'type': 'boolean'},
         'hostname': {'type': 'string'},
         'address': {'type': 'string'},
+        'serverIp': {'type': 'string'},
+        'serverPort': {'type': 'integer'},
         'supportDoT': {'type': 'boolean'},
         'supportDoH': {'type': 'boolean'},
         'supportDoQ': {'type': 'boolean'},
