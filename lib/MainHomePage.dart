@@ -196,19 +196,23 @@ class _MainHomeState extends State<MainHomePage> {
   }
 
   Widget _buildServerItem(int index, DnsResolverVo resolverVo) {
-    // resolver.dnsServers[0].
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          width: 400,
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(0),
+        GestureDetector(
+          onTap: () {
+            _showServerInfoDialog(resolverVo);
+          },
+          child: Container(
+            width: 400,
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(0),
+            ),
+            child: Text(resolverVo.resolver.name),
           ),
-          child: Text(resolverVo.resolver.name),
         ),
         Container(
           width: 250,
@@ -621,5 +625,94 @@ class _MainHomeState extends State<MainHomePage> {
     }
 
     return "$latency";
+  }
+
+  void _showServerInfoDialog(DnsResolverVo vo) {
+    final ipSet = vo.resolver.dnsServers.map((s) => s.address).toSet();
+    final hostSet = vo.resolver.dnsServers.map((s) => s.hostname).toSet();
+    final port = vo.resolver.dnsServers.firstOrNull?.serverPort;
+    bool supportDoh = vo.resolver.dnsServers.firstOrNull?.supportDoH ?? false;
+    final noLog = vo.resolver.dnsServers.every((s) => s.noLog);
+    final noContentFilter = vo.resolver.dnsServers.every((s) => s.noFilter);
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        title: Text("DNS 服务器信息"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("IP: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                SelectableText(ipSet.join(" , ")),
+              ],
+            ),
+
+            if (hostSet.isNotEmpty) ...[
+              SizedBox(height: 12),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text("主机名: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  SelectableText(hostSet.join(" , ")),
+                ],
+              ),
+            ],
+
+            if (port != null) ...[
+              SizedBox(height: 12),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text("端口号: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(port.toString()),
+                ],
+              ),
+            ],
+
+            if (supportDoh) ...[
+              SizedBox(height: 12),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text("DOH: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  SelectableText("https://${hostSet.first}/dns-query"),
+                ],
+              ),
+            ],
+
+            SizedBox(height: 12),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("无日志: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                if (noLog) Text("是") else Text("否"),
+              ],
+            ),
+            SizedBox(height: 12),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("内容过滤: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                if (noContentFilter) Text("无") else Text("有"),
+              ],
+            ),
+            SizedBox(height: 50, width: 500),
+          ],
+        ),
+        actions: [
+          TextButton(
+            child: const Text("YES"),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      ),
+    );
   }
 }
