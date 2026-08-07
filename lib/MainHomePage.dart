@@ -1,4 +1,5 @@
 import 'package:dns_checker/ext/StringExt.dart';
+import 'package:dns_checker/l10n/app_localizations.dart';
 import 'package:dns_checker/provider/DnsProvider.dart';
 import 'package:dns_checker/vo/DnsResolverVo.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,7 @@ class _MainHomeState extends State<MainHomePage> {
 
   Widget _buildBody() {
     final dnsProvider = context.watch<DnsProvider>();
+    final l10n = AppLocalizations.of(context)!;
 
     Column c = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,7 +74,11 @@ class _MainHomeState extends State<MainHomePage> {
                 },
                 child: Consumer<DnsProvider>(
                   builder: (context, dnsProvider, child) {
-                    return Text(dnsProvider.isTesting ? "停止测试" : "开始测试");
+                    return Text(
+                      dnsProvider.isTesting
+                          ? l10n.stopTesting
+                          : l10n.startTesting,
+                    );
                   },
                 ),
               );
@@ -111,6 +117,7 @@ class _MainHomeState extends State<MainHomePage> {
   Widget _buildDnsTable() {
     final dnsProvider = context.watch<DnsProvider>();
     final dnsResolverVos = dnsProvider.filteredResolverVos;
+    final l10n = AppLocalizations.of(context)!;
 
     final titleRow = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -123,7 +130,7 @@ class _MainHomeState extends State<MainHomePage> {
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text("Name", style: TextStyle(fontWeight: FontWeight.bold)),
+          child: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
         ),
 
         Container(
@@ -155,7 +162,10 @@ class _MainHomeState extends State<MainHomePage> {
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(0),
           ),
-          child: Text("DOH", style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            "DoH",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
@@ -173,7 +183,7 @@ class _MainHomeState extends State<MainHomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text("总数量：${dnsResolverVos.length}"),
+          Text(l10n.totalServers(dnsResolverVos.length)),
           SizedBox(height: 12),
           titleRow,
           Expanded(
@@ -275,7 +285,13 @@ class _MainHomeState extends State<MainHomePage> {
     );
   }
 
-  Widget _buildLatencyResult({required int min, required int max, required int average, required double lostRate}) {
+  Widget _buildLatencyResult({
+    required int min,
+    required int max,
+    required int average,
+    required double lostRate,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
     final Color lostColor;
     if (lostRate > 0) {
       lostColor = Colors.red;
@@ -284,8 +300,12 @@ class _MainHomeState extends State<MainHomePage> {
     }
 
     return Tooltip(
-      message:
-          "最小延迟：${_latencyToText(min)} ms\n最大延迟：${_latencyToText(max)} ms\n平均延迟：${_latencyToText(average)} ms\n丢包率：${(lostRate * 100).toInt()}%",
+      message: l10n.latencyTooltip(
+        _latencyToText(min),
+        _latencyToText(max),
+        _latencyToText(average),
+        (lostRate * 100).toInt(),
+      ),
       preferBelow: true,
       verticalOffset: 20,
       waitDuration: const Duration(milliseconds: 300),
@@ -293,24 +313,37 @@ class _MainHomeState extends State<MainHomePage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(_latencyToText(min), style: const TextStyle(color: Colors.green)),
+          Text(
+            _latencyToText(min),
+            style: const TextStyle(color: Colors.green),
+          ),
           const Text(" / "),
-          Text(_latencyToText(max), style: const TextStyle(color: Colors.orange)),
+          Text(
+            _latencyToText(max),
+            style: const TextStyle(color: Colors.orange),
+          ),
           const Text(" / "),
-          Text(_latencyToText(average), style: const TextStyle(color: Colors.blue)),
+          Text(
+            _latencyToText(average),
+            style: const TextStyle(color: Colors.blue),
+          ),
           const Text(" / "),
-          Text("${(lostRate * 100).toInt()}%", style: TextStyle(color: lostColor)),
+          Text(
+            "${(lostRate * 100).toInt()}%",
+            style: TextStyle(color: lostColor),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildConfigRow() {
+    final l10n = AppLocalizations.of(context)!;
     var configRow = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text("检测域名:"),
+        Text(l10n.testDomain),
         SizedBox(width: 16),
         SizedBox(
           width: 200,
@@ -333,7 +366,10 @@ class _MainHomeState extends State<MainHomePage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 4.0,
+                vertical: 8.0,
+              ),
               // Adjust padding
               counterText: "",
             ),
@@ -341,7 +377,7 @@ class _MainHomeState extends State<MainHomePage> {
         ),
 
         SizedBox(width: 32),
-        Text("单协议超时:"),
+        Text(l10n.perProtocolTimeout),
         SizedBox(width: 16),
         SizedBox(
           width: 100,
@@ -364,7 +400,10 @@ class _MainHomeState extends State<MainHomePage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 4.0,
+                vertical: 8.0,
+              ),
               // Adjust padding
               counterText: "",
             ),
@@ -373,7 +412,7 @@ class _MainHomeState extends State<MainHomePage> {
 
         SizedBox(width: 20),
 
-        Text("测试线程数:"),
+        Text(l10n.testThreadCount),
         SizedBox(width: 8),
         SizedBox(
           width: 50,
@@ -396,7 +435,10 @@ class _MainHomeState extends State<MainHomePage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 4.0,
+                vertical: 8.0,
+              ),
               // Adjust padding
               counterText: "",
             ),
@@ -405,7 +447,7 @@ class _MainHomeState extends State<MainHomePage> {
 
         SizedBox(width: 30),
 
-        Text("检查次数:"),
+        Text(l10n.checkCount),
         SizedBox(width: 8),
         SizedBox(
           width: 50,
@@ -428,7 +470,10 @@ class _MainHomeState extends State<MainHomePage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 4.0,
+                vertical: 8.0,
+              ),
               // Adjust padding
               counterText: "",
             ),
@@ -452,7 +497,10 @@ class _MainHomeState extends State<MainHomePage> {
       child: IntrinsicHeight(
         child: Row(
           children: [
-            Text("检测配置:", style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              l10n.testConfiguration,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const VerticalDivider(
               width: 36, // 占用的总宽度
               thickness: 1, // 线宽
@@ -481,12 +529,13 @@ class _MainHomeState extends State<MainHomePage> {
 
   Widget _buildTestItemsRow() {
     final dnsProvider = context.read<DnsProvider>();
+    final l10n = AppLocalizations.of(context)!;
 
     var filterRow = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text("测试项：", style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(l10n.testItems, style: TextStyle(fontWeight: FontWeight.bold)),
         SizedBox(width: 38),
 
         Text("TCP:"),
@@ -500,7 +549,9 @@ class _MainHomeState extends State<MainHomePage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(testTcp: it == true);
+                      context.read<DnsProvider>().updateConfig(
+                        testTcp: it == true,
+                      );
                     },
             );
           },
@@ -519,7 +570,9 @@ class _MainHomeState extends State<MainHomePage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(testUdp: it == true);
+                      context.read<DnsProvider>().updateConfig(
+                        testUdp: it == true,
+                      );
                     },
             );
           },
@@ -553,15 +606,16 @@ class _MainHomeState extends State<MainHomePage> {
   }
 
   Widget _buildFilterRow() {
+    final l10n = AppLocalizations.of(context)!;
     var filterRow = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text("过滤", style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(l10n.filter, style: TextStyle(fontWeight: FontWeight.bold)),
 
         SizedBox(width: 32),
 
-        Text("NoLog:"),
+        Text(l10n.noLogging),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.filterNoLog,
@@ -572,13 +626,15 @@ class _MainHomeState extends State<MainHomePage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(noLog: it == true);
+                      context.read<DnsProvider>().updateConfig(
+                        noLog: it == true,
+                      );
                     },
             );
           },
         ),
         SizedBox(width: 16),
-        Text("NoFilter:"),
+        Text(l10n.noContentFiltering),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.noContentFilter,
@@ -589,7 +645,9 @@ class _MainHomeState extends State<MainHomePage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(noFilter: it == true);
+                      context.read<DnsProvider>().updateConfig(
+                        noFilter: it == true,
+                      );
                     },
             );
           },
@@ -628,6 +686,7 @@ class _MainHomeState extends State<MainHomePage> {
   }
 
   void _showServerInfoDialog(DnsResolverVo vo) {
+    final l10n = AppLocalizations.of(context)!;
     final ipSet = vo.resolver.dnsServers.map((s) => s.address).toSet();
     final hostSet = vo.resolver.dnsServers.map((s) => s.hostname).toSet();
     final port = vo.resolver.dnsServers.firstOrNull?.serverPort;
@@ -639,7 +698,7 @@ class _MainHomeState extends State<MainHomePage> {
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        title: Text("DNS 服务器信息"),
+        title: Text(l10n.dnsServerInformation),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -647,7 +706,10 @@ class _MainHomeState extends State<MainHomePage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("IP: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  l10n.ipAddress,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 SelectableText(ipSet.join(" , ")),
               ],
             ),
@@ -657,7 +719,10 @@ class _MainHomeState extends State<MainHomePage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text("主机名: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    l10n.hostname,
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   SelectableText(hostSet.join(" , ")),
                 ],
               ),
@@ -668,7 +733,10 @@ class _MainHomeState extends State<MainHomePage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text("端口号: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    l10n.port,
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   Text(port.toString()),
                 ],
               ),
@@ -679,7 +747,10 @@ class _MainHomeState extends State<MainHomePage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text("DOH: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    "DoH:",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   SelectableText("https://${hostSet.first}/dns-query"),
                 ],
               ),
@@ -689,16 +760,22 @@ class _MainHomeState extends State<MainHomePage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("无日志: ", style: TextStyle(fontWeight: FontWeight.bold)),
-                if (noLog) Text("是") else Text("否"),
+                Text(
+                  l10n.noLogging,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                if (noLog) Text(l10n.yes) else Text(l10n.no),
               ],
             ),
             SizedBox(height: 12),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("内容过滤: ", style: TextStyle(fontWeight: FontWeight.bold)),
-                if (noContentFilter) Text("无") else Text("有"),
+                Text(
+                  l10n.contentFiltering,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                if (noContentFilter) Text(l10n.none) else Text(l10n.enabled),
               ],
             ),
             SizedBox(height: 50, width: 500),
@@ -706,7 +783,7 @@ class _MainHomeState extends State<MainHomePage> {
         ),
         actions: [
           TextButton(
-            child: const Text("YES"),
+            child: Text(l10n.close),
             onPressed: () {
               Navigator.of(context).pop();
             },

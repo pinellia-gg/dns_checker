@@ -1,0 +1,47 @@
+{
+  "@@locale": "zh_CN",
+  "appTitle": "DNS 检测器",
+  "startTesting": "开始测试",
+  "stopTesting": "停止测试",
+  "name": "名称",
+  "totalServers": "总数量：{count}",
+  "@totalServers": {
+    "description": "表格中显示的 DNS 解析器数量。",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "latencyTooltip": "最小延迟：{min} ms\n最大延迟：{max} ms\n平均延迟：{average} ms\n丢包率：{loss}%",
+  "@latencyTooltip": {
+    "description": "鼠标悬停在测试结果上时显示的延迟统计信息。",
+    "placeholders": {
+      "min": {},
+      "max": {},
+      "average": {},
+      "loss": {
+        "type": "int"
+      }
+    }
+  },
+  "testDomain": "检测域名：",
+  "perProtocolTimeout": "单协议超时：",
+  "testThreadCount": "测试线程数：",
+  "checkCount": "检查次数：",
+  "testConfiguration": "检测配置：",
+  "testItems": "测试项：",
+  "filter": "过滤",
+  "noLogging": "无日志：",
+  "noContentFiltering": "无内容过滤：",
+  "contentFiltering": "内容过滤：",
+  "dnsServerInformation": "DNS 服务器信息",
+  "ipAddress": "IP：",
+  "hostname": "主机名：",
+  "port": "端口号：",
+  "yes": "是",
+  "no": "否",
+  "enabled": "有",
+  "none": "无",
+  "close": "关闭"
+}

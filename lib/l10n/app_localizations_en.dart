@@ -1,0 +1,89 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'DNS Checker';
+
+  @override
+  String get startTesting => 'Start test';
+
+  @override
+  String get stopTesting => 'Stop test';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String totalServers(int count) {
+    return 'Total: $count';
+  }
+
+  @override
+  String latencyTooltip(Object min, Object max, Object average, int loss) {
+    return 'Minimum latency: $min ms\nMaximum latency: $max ms\nAverage latency: $average ms\nPacket loss: $loss%';
+  }
+
+  @override
+  String get testDomain => 'Test domain:';
+
+  @override
+  String get perProtocolTimeout => 'Per-protocol timeout:';
+
+  @override
+  String get testThreadCount => 'Test threads:';
+
+  @override
+  String get checkCount => 'Test attempts:';
+
+  @override
+  String get testConfiguration => 'Test configuration:';
+
+  @override
+  String get testItems => 'Test items:';
+
+  @override
+  String get filter => 'Filters';
+
+  @override
+  String get noLogging => 'No logging:';
+
+  @override
+  String get noContentFiltering => 'No content filtering:';
+
+  @override
+  String get contentFiltering => 'Content filtering:';
+
+  @override
+  String get dnsServerInformation => 'DNS server information';
+
+  @override
+  String get ipAddress => 'IP:';
+
+  @override
+  String get hostname => 'Hostname:';
+
+  @override
+  String get port => 'Port:';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get enabled => 'Enabled';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get close => 'Close';
+}

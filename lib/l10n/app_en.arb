@@ -1,0 +1,47 @@
+{
+  "@@locale": "en",
+  "appTitle": "DNS Checker",
+  "startTesting": "Start test",
+  "stopTesting": "Stop test",
+  "name": "Name",
+  "totalServers": "Total: {count}",
+  "@totalServers": {
+    "description": "Number of DNS resolvers shown in the table.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "latencyTooltip": "Minimum latency: {min} ms\nMaximum latency: {max} ms\nAverage latency: {average} ms\nPacket loss: {loss}%",
+  "@latencyTooltip": {
+    "description": "Latency statistics shown when hovering over a test result.",
+    "placeholders": {
+      "min": {},
+      "max": {},
+      "average": {},
+      "loss": {
+        "type": "int"
+      }
+    }
+  },
+  "testDomain": "Test domain:",
+  "perProtocolTimeout": "Per-protocol timeout:",
+  "testThreadCount": "Test threads:",
+  "checkCount": "Test attempts:",
+  "testConfiguration": "Test configuration:",
+  "testItems": "Test items:",
+  "filter": "Filters",
+  "noLogging": "No logging:",
+  "noContentFiltering": "No content filtering:",
+  "contentFiltering": "Content filtering:",
+  "dnsServerInformation": "DNS server information",
+  "ipAddress": "IP:",
+  "hostname": "Hostname:",
+  "port": "Port:",
+  "yes": "Yes",
+  "no": "No",
+  "enabled": "Enabled",
+  "none": "None",
+  "close": "Close"
+}

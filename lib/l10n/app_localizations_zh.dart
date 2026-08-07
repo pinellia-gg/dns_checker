@@ -1,0 +1,173 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => 'DNS 检测器';
+
+  @override
+  String get startTesting => '开始测试';
+
+  @override
+  String get stopTesting => '停止测试';
+
+  @override
+  String get name => '名称';
+
+  @override
+  String totalServers(int count) {
+    return '总数量：$count';
+  }
+
+  @override
+  String latencyTooltip(Object min, Object max, Object average, int loss) {
+    return '最小延迟：$min ms\n最大延迟：$max ms\n平均延迟：$average ms\n丢包率：$loss%';
+  }
+
+  @override
+  String get testDomain => '检测域名：';
+
+  @override
+  String get perProtocolTimeout => '单协议超时：';
+
+  @override
+  String get testThreadCount => '测试线程数：';
+
+  @override
+  String get checkCount => '检查次数：';
+
+  @override
+  String get testConfiguration => '检测配置：';
+
+  @override
+  String get testItems => '测试项：';
+
+  @override
+  String get filter => '过滤';
+
+  @override
+  String get noLogging => '无日志：';
+
+  @override
+  String get noContentFiltering => '无内容过滤：';
+
+  @override
+  String get contentFiltering => '内容过滤：';
+
+  @override
+  String get dnsServerInformation => 'DNS 服务器信息';
+
+  @override
+  String get ipAddress => 'IP：';
+
+  @override
+  String get hostname => '主机名：';
+
+  @override
+  String get port => '端口号：';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get enabled => '有';
+
+  @override
+  String get none => '无';
+
+  @override
+  String get close => '关闭';
+}
+
+/// The translations for Chinese, as used in China (`zh_CN`).
+class AppLocalizationsZhCn extends AppLocalizationsZh {
+  AppLocalizationsZhCn() : super('zh_CN');
+
+  @override
+  String get appTitle => 'DNS 检测器';
+
+  @override
+  String get startTesting => '开始测试';
+
+  @override
+  String get stopTesting => '停止测试';
+
+  @override
+  String get name => '名称';
+
+  @override
+  String totalServers(int count) {
+    return '总数量：$count';
+  }
+
+  @override
+  String latencyTooltip(Object min, Object max, Object average, int loss) {
+    return '最小延迟：$min ms\n最大延迟：$max ms\n平均延迟：$average ms\n丢包率：$loss%';
+  }
+
+  @override
+  String get testDomain => '检测域名：';
+
+  @override
+  String get perProtocolTimeout => '单协议超时：';
+
+  @override
+  String get testThreadCount => '测试线程数：';
+
+  @override
+  String get checkCount => '检查次数：';
+
+  @override
+  String get testConfiguration => '检测配置：';
+
+  @override
+  String get testItems => '测试项：';
+
+  @override
+  String get filter => '过滤';
+
+  @override
+  String get noLogging => '无日志：';
+
+  @override
+  String get noContentFiltering => '无内容过滤：';
+
+  @override
+  String get contentFiltering => '内容过滤：';
+
+  @override
+  String get dnsServerInformation => 'DNS 服务器信息';
+
+  @override
+  String get ipAddress => 'IP：';
+
+  @override
+  String get hostname => '主机名：';
+
+  @override
+  String get port => '端口号：';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get enabled => '有';
+
+  @override
+  String get none => '无';
+
+  @override
+  String get close => '关闭';
+}
