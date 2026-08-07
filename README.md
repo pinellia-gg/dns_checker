@@ -6,6 +6,16 @@ A Flutter desktop application for testing the reachability and response latency 
 
 > This project is intended for network diagnostics and comparison. It makes no promise about the privacy, security, availability, or performance of any DNS provider.
 
+## Use (Windows)
+
+1. Download and extract the latest Windows release from [Releases](https://github.com/pinellia-gg/dns_checker/releases).
+2. Open the extracted folder and double-click `dns_checker.exe`. Keep `dns_checker_core.dll` in the same folder as the executable.
+3. Select the DNS protocols to test, adjust the domain, timeout, thread count, or attempts if needed, then start the test. The results table shows the response latency and failure rate for each resolver.
+
+The resolver list is downloaded automatically the first time a test starts. Use a domain you own or are authorized to query, and avoid sensitive domains.
+
+![DNS Checker main window](assets/screenshots/main_screenshot_en.png)
+
 ## Features
 
 - Load a public DNS resolver list and test resolver response latency in bulk.

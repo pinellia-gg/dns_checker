@@ -6,6 +6,16 @@
 
 > 本项目用于网络诊断和比较，不代表任何 DNS 服务商的隐私、安全性、可用性或性能承诺。
 
+## 使用说明（Windows）
+
+1. 从 [Releases](https://github.com/pinellia-gg/dns_checker/releases) 下载并解压最新 Windows 版本。
+2. 打开解压后的文件夹，双击 `dns_checker.exe`。请保留与程序同目录的 `dns_checker_core.dll`。
+3. 勾选要测试的 DNS 协议；按需调整查询域名、超时、线程数和测试次数，然后开始测试。结果表会显示各解析器的响应延迟和失败率。
+
+首次开始测试时，程序会自动下载解析器清单。请使用你拥有或明确获授权查询的域名，避免使用敏感域名。
+
+![DNS Checker 主界面](assets/screenshots/main_screenshot_zh.png)
+
 ## 功能概览
 
 - 批量读取公共 DNS 解析器清单并测试响应延迟。
