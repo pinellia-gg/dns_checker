@@ -89,6 +89,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ip_optimization => 'IP 优选';
+
+  @override
+  String get failed_to_load_dns_server_list => '获取DNS服务器列表失败';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -173,4 +176,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get close => '关闭';
+
+  @override
+  String get failed_to_load_dns_server_list => '获取DNS服务器列表失败';
 }

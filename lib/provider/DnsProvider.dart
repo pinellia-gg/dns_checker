@@ -1,10 +1,13 @@
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:dns_checker/common/ConfigConstants.dart';
 import 'package:dns_checker/common/ConfigManager.dart';
-import 'package:dns_checker/entity/AppConfig.dart';
 import 'package:dns_checker/entity/DnsCheckOptions.dart';
 import 'package:dns_checker/entity/DnsResolver.dart';
 import 'package:dns_checker/entity/DnsServer.dart';
 import 'package:dns_checker/entity/SingleTestResult.dart';
+import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/DnsResolverExt.dart';
 import 'package:dns_checker/native/dns_hickory_ffi.dart';
 import 'package:dns_checker/repository/DnsDataReposifoty.dart';
@@ -13,6 +16,7 @@ import 'package:dns_checker/vo/DnsResolverVo.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../entity/DnsResolverTestResult.dart';
+import '../l10n/app_localizations.dart' show lookupAppLocalizations;
 
 class DnsProvider extends ChangeNotifier {
   static const String tag = "DnsProvider";
@@ -31,11 +35,24 @@ class DnsProvider extends ChangeNotifier {
 
   List<DnsResolverVo> filteredResolverVos = <DnsResolverVo>[];
 
+  final _messageController = StreamController<SnackBarMessage>.broadcast();
+
+  Stream<SnackBarMessage> get messageController => _messageController.stream;
+
   ///停止请求标志
   bool _requestStop = false;
 
+  final l10n = lookupAppLocalizations(PlatformDispatcher.instance.locale);
+
+  var _dataReady = false;
+
   DnsProvider() {
     _loadSavedConfig();
+    prepareData();
+  }
+
+  Future<void> prepareData() async {
+    _dataReady = await _checkAndDownloadDnsData();
   }
 
   void _loadSavedConfig() {
@@ -50,9 +67,12 @@ class DnsProvider extends ChangeNotifier {
 
     _requestStop = false;
 
-    final dataReady = await _checkAndDownloadDnsData();
-    if (!dataReady) {
+    // final dataReady = await _checkAndDownloadDnsData();
+    //todo tobe removed
+    _dataReady = false;
+    if (!_dataReady) {
       Logger.eLog(tag, "data set not ready");
+      _sendSnackBarMsg(l10n.failed_to_load_dns_server_list);
       _notifyTestFinished();
       return;
     }
@@ -384,14 +404,26 @@ class DnsProvider extends ChangeNotifier {
 
     ConfigManager().updateDnsCheckOptions(_dnsCheckOptions);
 
-    if(needRefresh) {
-      _updateFilterResult();
-    }
+    _updateFilterResult();
+    notifyListeners();
   }
 
   void stopTest() {
     Logger.iLog(tag, "==STOP TEST==");
     _requestStop = true;
+  }
+
+  void _sendSnackBarMsg(
+    String content, {
+    SnackBarMsgLevel level = SnackBarMsgLevel.TIP,
+  }) {
+    _messageController.add(SnackBarMessage(content, level: level));
+  }
+
+  @override
+  void dispose() {
+    _messageController.close();
+    super.dispose();
   }
 }
 

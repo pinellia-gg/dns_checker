@@ -44,6 +44,6 @@
   "enabled": "有",
   "none": "无",
   "close": "关闭",
-  "ip_optimization":"IP 优选"
-
+  "ip_optimization": "IP 优选",
+  "failed_to_load_dns_server_list": "获取DNS服务器列表失败"
 }

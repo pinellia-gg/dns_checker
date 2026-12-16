@@ -37,15 +37,15 @@ class DnsCheckOptions {
   }) {
     final option = DnsCheckOptions();
     option
-      ..domain = domain ?? ""
-      ..timeoutMs = timeoutMs ?? 3000
-      ..threadCount = threadCount ?? 3
-      ..testCount = testCount ?? 3
-      ..testTcp = testTcp ?? false
-      ..testUdp = testUdp ?? false
-      ..testDoH = testDoH ?? false
-      ..filterNoLog = filterNoLog ?? false
-      ..noContentFilter = noContentFilter ?? false;
+      ..domain = domain ?? this.domain
+      ..timeoutMs = timeoutMs ?? this.timeoutMs
+      ..threadCount = threadCount ?? this.threadCount
+      ..testCount = testCount ?? this.testCount
+      ..testTcp = testTcp ?? this.testTcp
+      ..testUdp = testUdp ?? this.testUdp
+      ..testDoH = testDoH ?? this.testDoH
+      ..filterNoLog = filterNoLog ?? this.filterNoLog
+      ..noContentFilter = noContentFilter ?? this.noContentFilter;
     return option;
   }
 

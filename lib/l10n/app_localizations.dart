@@ -254,6 +254,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'IP Optimization'**
   String get ip_optimization;
+
+  /// No description provided for @failed_to_load_dns_server_list.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch dns server list.'**
+  String get failed_to_load_dns_server_list;
 }
 
 class _AppLocalizationsDelegate

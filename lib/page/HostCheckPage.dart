@@ -1,4 +1,6 @@
-import 'package:dns_checker/entity/DnsCheckOptions.dart';
+import 'dart:async';
+
+import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/StringExt.dart';
 import 'package:dns_checker/l10n/app_localizations.dart';
 import 'package:dns_checker/provider/DnsProvider.dart';
@@ -32,20 +34,40 @@ class _MainHomeState extends State<HostCheckPage> {
 
   var _isTestStarted = false;
 
-  DnsCheckOptions _checkOptions = DnsCheckOptions();
+  late StreamSubscription<SnackBarMessage> _messageSub;
 
   @override
   void initState() {
     super.initState();
+    _subscribeMsg();
     loadSettings();
     _addObservers();
+  }
+
+  void _subscribeMsg() {
+    final dnsProvider = context.read<DnsProvider>();
+    dnsProvider.messageController.listen((msg) {
+      if (context.mounted) {
+        Color color = Colors.white;
+        if (msg.msgLevel == SnackBarMsgLevel.WARNING) {
+          color = Colors.yellow;
+        } else if (msg.msgLevel == SnackBarMsgLevel.ERROR) {
+          color = Colors.red;
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg.content, style: TextStyle(color: color)),
+          ),
+        );
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final dnsProvider = context.watch<DnsProvider>();
     _isTestStarted = dnsProvider.isTesting;
-    _checkOptions = dnsProvider.dnsCheckOptions;
 
     return Scaffold(appBar: null, body: _buildBody());
   }

@@ -44,5 +44,6 @@
   "enabled": "Enabled",
   "none": "None",
   "close": "Close",
-  "ip_optimization":"IP Optimization"
+  "ip_optimization": "IP Optimization",
+  "failed_to_load_dns_server_list": "Failed to fetch dns server list."
 }

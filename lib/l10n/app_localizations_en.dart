@@ -89,4 +89,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ip_optimization => 'IP Optimization';
+
+  @override
+  String get failed_to_load_dns_server_list =>
+      'Failed to fetch dns server list.';
 }
