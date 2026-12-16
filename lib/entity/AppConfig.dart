@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:core';
 
+import 'package:dns_checker/entity/DnsCheckOptions.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'AppConfig.g.dart';
@@ -18,6 +19,7 @@ class AppConfig {
   bool noFilter = false;
   int lastDownloadDataTime = 0;
   Map<String,String> data = HashMap();
+  DnsCheckOptions dnsCheckOptions = DnsCheckOptions();
 
   AppConfig();
 

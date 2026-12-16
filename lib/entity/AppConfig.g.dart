@@ -17,7 +17,10 @@ AppConfig _$AppConfigFromJson(Map<String, dynamic> json) => AppConfig()
   ..noLog = json['noLog'] as bool
   ..noFilter = json['noFilter'] as bool
   ..lastDownloadDataTime = (json['lastDownloadDataTime'] as num).toInt()
-  ..data = Map<String, String>.from(json['data'] as Map);
+  ..data = Map<String, String>.from(json['data'] as Map)
+  ..dnsCheckOptions = DnsCheckOptions.fromJson(
+    json['dnsCheckOptions'] as Map<String, dynamic>,
+  );
 
 Map<String, dynamic> _$AppConfigToJson(AppConfig instance) => <String, dynamic>{
   'testDomain': instance.testDomain,
@@ -31,4 +34,5 @@ Map<String, dynamic> _$AppConfigToJson(AppConfig instance) => <String, dynamic>{
   'noFilter': instance.noFilter,
   'lastDownloadDataTime': instance.lastDownloadDataTime,
   'data': instance.data,
+  'dnsCheckOptions': instance.dnsCheckOptions,
 };

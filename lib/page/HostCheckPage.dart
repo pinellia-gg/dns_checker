@@ -1,3 +1,4 @@
+import 'package:dns_checker/entity/DnsCheckOptions.dart';
 import 'package:dns_checker/ext/StringExt.dart';
 import 'package:dns_checker/l10n/app_localizations.dart';
 import 'package:dns_checker/provider/DnsProvider.dart';
@@ -31,6 +32,8 @@ class _MainHomeState extends State<HostCheckPage> {
 
   var _isTestStarted = false;
 
+  DnsCheckOptions _checkOptions = DnsCheckOptions();
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +45,7 @@ class _MainHomeState extends State<HostCheckPage> {
   Widget build(BuildContext context) {
     final dnsProvider = context.watch<DnsProvider>();
     _isTestStarted = dnsProvider.isTesting;
+    _checkOptions = dnsProvider.dnsCheckOptions;
 
     return Scaffold(appBar: null, body: _buildBody());
   }
@@ -108,10 +112,10 @@ class _MainHomeState extends State<HostCheckPage> {
 
   void loadSettings() {
     final dnsProvider = context.read<DnsProvider>();
-    _domainEditCtrl.text = dnsProvider.domain;
-    _threadCountCtrl.text = "${dnsProvider.threadCount}";
-    _checkCountCtrl.text = "${dnsProvider.testCount}";
-    _timeoutEditCtrl.text = "${dnsProvider.timeout}";
+    _domainEditCtrl.text = dnsProvider.dnsCheckOptions.domain;
+    _threadCountCtrl.text = "${dnsProvider.dnsCheckOptions.threadCount}";
+    _checkCountCtrl.text = "${dnsProvider.dnsCheckOptions.testCount}";
+    _timeoutEditCtrl.text = "${dnsProvider.dnsCheckOptions.timeoutMs}";
   }
 
   Widget _buildDnsTable() {
@@ -541,7 +545,8 @@ class _MainHomeState extends State<HostCheckPage> {
         Text("TCP:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.testTcp,
+          selector: (context, dnsProvider) =>
+              dnsProvider.dnsCheckOptions.testTcp,
           builder: (context, testTcp, child) {
             return Checkbox(
               value: testTcp,
@@ -549,8 +554,10 @@ class _MainHomeState extends State<HostCheckPage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(
-                        testTcp: it == true,
+                      context.read<DnsProvider>().updateTestOptions(
+                        dnsProvider.dnsCheckOptions.copyWith(
+                          testTcp: it == true,
+                        ),
                       );
                     },
             );
@@ -562,7 +569,8 @@ class _MainHomeState extends State<HostCheckPage> {
         Text("UDP:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.testUdp,
+          selector: (context, dnsProvider) =>
+              dnsProvider.dnsCheckOptions.testUdp,
           builder: (context, testUdp, child) {
             return Checkbox(
               value: testUdp,
@@ -570,8 +578,10 @@ class _MainHomeState extends State<HostCheckPage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(
-                        testUdp: it == true,
+                      context.read<DnsProvider>().updateTestOptions(
+                        dnsProvider.dnsCheckOptions.copyWith(
+                          testUdp: it == true,
+                        ),
                       );
                     },
             );
@@ -583,14 +593,19 @@ class _MainHomeState extends State<HostCheckPage> {
         Text("DoH:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.testDoH,
+          selector: (context, dnsProvider) =>
+              dnsProvider.dnsCheckOptions.testDoH,
           builder: (context, testDoH, child) {
             return Checkbox(
               value: testDoH,
               onChanged: _isTestStarted
                   ? null
                   : (it) {
-                      dnsProvider.updateConfig(testDoH: it == true);
+                      dnsProvider.updateTestOptions(
+                        dnsProvider.dnsCheckOptions.copyWith(
+                          testDoH: it == true,
+                        ),
+                      );
                     },
             );
           },
@@ -607,6 +622,8 @@ class _MainHomeState extends State<HostCheckPage> {
 
   Widget _buildFilterRow() {
     final l10n = AppLocalizations.of(context)!;
+    final dnsProvider = context.read<DnsProvider>();
+
     var filterRow = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -618,7 +635,8 @@ class _MainHomeState extends State<HostCheckPage> {
         Text(l10n.noLogging),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.filterNoLog,
+          selector: (context, dnsProvider) =>
+              dnsProvider.dnsCheckOptions.filterNoLog,
           builder: (context, noLog, child) {
             return Checkbox(
               value: noLog,
@@ -626,8 +644,10 @@ class _MainHomeState extends State<HostCheckPage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(
-                        noLog: it == true,
+                      context.read<DnsProvider>().updateTestOptions(
+                        dnsProvider.dnsCheckOptions.copyWith(
+                          filterNoLog: it == true,
+                        ),
                       );
                     },
             );
@@ -637,7 +657,8 @@ class _MainHomeState extends State<HostCheckPage> {
         Text(l10n.noContentFiltering),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.noContentFilter,
+          selector: (context, dnsProvider) =>
+              dnsProvider.dnsCheckOptions.noContentFilter,
           builder: (context, noContentFilter, child) {
             return Checkbox(
               value: noContentFilter,
@@ -645,8 +666,10 @@ class _MainHomeState extends State<HostCheckPage> {
                   ? null
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateConfig(
-                        noFilter: it == true,
+                      context.read<DnsProvider>().updateTestOptions(
+                        dnsProvider.dnsCheckOptions.copyWith(
+                          noContentFilter: it == true,
+                        ),
                       );
                     },
             );
@@ -661,19 +684,35 @@ class _MainHomeState extends State<HostCheckPage> {
   void _addObservers() {
     final dnsProvider = context.read<DnsProvider>();
     _domainEditCtrl.addListener(() {
-      dnsProvider.updateConfig(domain: _domainEditCtrl.text.trim());
+      dnsProvider.updateTestOptions(
+        dnsProvider.dnsCheckOptions.copyWith(
+          domain: _domainEditCtrl.text.trim(),
+        ),
+      );
     });
 
     _threadCountCtrl.addListener(() {
-      dnsProvider.updateConfig(threadCount: _threadCountCtrl.text.toInt(3));
+      dnsProvider.updateTestOptions(
+        dnsProvider.dnsCheckOptions.copyWith(
+          threadCount: _threadCountCtrl.text.trim().toInt(3),
+        ),
+      );
     });
 
     _timeoutEditCtrl.addListener(() {
-      dnsProvider.updateConfig(timeout: _timeoutEditCtrl.text.toInt(3000));
+      dnsProvider.updateTestOptions(
+        dnsProvider.dnsCheckOptions.copyWith(
+          timeoutMs: _timeoutEditCtrl.text.trim().toInt(3000),
+        ),
+      );
     });
 
     _checkCountCtrl.addListener(() {
-      dnsProvider.updateConfig(testCount: _checkCountCtrl.text.toInt(3));
+      dnsProvider.updateTestOptions(
+        dnsProvider.dnsCheckOptions.copyWith(
+          testCount: _checkCountCtrl.text.trim().toInt(3),
+        ),
+      );
     });
   }
 
