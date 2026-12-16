@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
 
-class MainHomePage extends StatefulWidget {
+class HostCheckPage extends StatefulWidget {
   @Preview(name: "home")
-  const MainHomePage({super.key});
+  const HostCheckPage({super.key});
 
   @override
   State<StatefulWidget> createState() {
@@ -16,7 +16,7 @@ class MainHomePage extends StatefulWidget {
   }
 }
 
-class _MainHomeState extends State<MainHomePage> {
+class _MainHomeState extends State<HostCheckPage> {
   //检查线程数
   final TextEditingController _threadCountCtrl = TextEditingController();
 

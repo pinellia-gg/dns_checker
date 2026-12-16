@@ -86,6 +86,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get close => '关闭';
+
+  @override
+  String get ip_optimization => 'IP 优选';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).

@@ -43,5 +43,6 @@
   "no": "No",
   "enabled": "Enabled",
   "none": "None",
-  "close": "Close"
+  "close": "Close",
+  "ip_optimization":"IP Optimization"
 }

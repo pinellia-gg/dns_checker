@@ -43,5 +43,7 @@
   "no": "否",
   "enabled": "有",
   "none": "无",
-  "close": "关闭"
+  "close": "关闭",
+  "ip_optimization":"IP 优选"
+
 }

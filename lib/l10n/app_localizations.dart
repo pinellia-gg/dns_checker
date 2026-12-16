@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @ip_optimization.
+  ///
+  /// In en, this message translates to:
+  /// **'IP Optimization'**
+  String get ip_optimization;
 }
 
 class _AppLocalizationsDelegate
