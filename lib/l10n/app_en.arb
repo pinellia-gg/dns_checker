@@ -56,5 +56,14 @@
     }
   },
   "operation": "Operation",
-  "test": "Test"
+  "test": "Test",
+  "only_show_available": "only available",
+  "testing_num_num": "{cur}/{total} Testing...",
+  "@testing_num_num": {
+    "description": "description current testing progress",
+    "placeholders": {
+      "cur": {},
+      "total": {}
+    }
+  }
 }

@@ -110,4 +110,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get test => 'Test';
+
+  @override
+  String get only_show_available => 'only available';
+
+  @override
+  String testing_num_num(Object cur, Object total) {
+    return '$cur/$total Testing...';
+  }
 }

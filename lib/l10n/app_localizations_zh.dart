@@ -109,6 +109,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get test => '测试';
+
+  @override
+  String get only_show_available => '仅可用';
+
+  @override
+  String testing_num_num(Object cur, Object total) {
+    return '$cur/$total 正在测试...';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -213,4 +221,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get test => '测试';
+
+  @override
+  String get only_show_available => '仅可用';
+
+  @override
+  String testing_num_num(Object cur, Object total) {
+    return '$cur/$total 正在测试...';
+  }
 }

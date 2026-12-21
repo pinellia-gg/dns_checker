@@ -32,6 +32,8 @@ class _MainHomeState extends State<HostCheckPage> {
 
   var _isTestStarted = false;
 
+  var _onlyShowAvailable = false;
+
   @override
   void initState() {
     super.initState();
@@ -88,9 +90,6 @@ class _MainHomeState extends State<HostCheckPage> {
   }
 
   Widget _buildFuncArea() {
-    final dnsProvider = context.watch<DnsProvider>();
-    final l10n = AppLocalizations.of(context)!;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -100,47 +99,73 @@ class _MainHomeState extends State<HostCheckPage> {
         SizedBox(height: 1),
         _buildFilterRow(),
         SizedBox(height: 1),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Selector<DnsProvider, bool>(
-            selector: (context, dnsProvider) => dnsProvider.isTesting,
-            builder: (context, isTesting, child) {
-              return ElevatedButton(
-                onPressed: () {
-                  if (!isTesting) {
-                    dnsProvider.startTest();
-                  } else {
-                    dnsProvider.stopTest();
-                  }
+        _buildFuncBtnRow(),
+      ],
+    );
+  }
+
+  Widget _buildFuncBtnRow() {
+    final dnsProvider = context.watch<DnsProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final isTesting = context.select<DnsProvider, bool>((provider) => provider.isTesting);
+    final totalTestServerSize = context.select<DnsProvider, int>((dnsProvider) => dnsProvider.totalTestSize);
+    final testedSize = context.select<DnsProvider, int>((dnsProvider) => dnsProvider.testVoSize);
+
+    return Row(
+      children: [
+        Selector<DnsProvider, bool>(
+          selector: (context, dnsProvider) => dnsProvider.isTesting,
+          builder: (context, isTesting, child) {
+            return ElevatedButton(
+              onPressed: () {
+                if (!isTesting) {
+                  dnsProvider.startTest();
+                } else {
+                  dnsProvider.stopTest();
+                }
+              },
+              child: Consumer<DnsProvider>(
+                builder: (context, dnsProvider, child) {
+                  return Text(dnsProvider.isTesting ? l10n.stopTesting : l10n.startTesting);
                 },
-                child: Consumer<DnsProvider>(
-                  builder: (context, dnsProvider, child) {
-                    return Text(dnsProvider.isTesting ? l10n.stopTesting : l10n.startTesting);
-                  },
-                ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
+        SizedBox(width: 10),
+
+        Text(isTesting ? l10n.testing_num_num(testedSize, totalTestServerSize) : ""),
       ],
     );
   }
 
   Widget _buildDnsArea() {
     final l10n = AppLocalizations.of(context)!;
+    final dnsProvider = context.read<DnsProvider>();
 
     return Column(
       mainAxisSize: MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: EdgeInsets.all(14.0),
+          padding: EdgeInsets.all(8.0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(width: 20, height: 20),
+              const SizedBox(width: 20, height: 20),
               Text(l10n.dns_server_list, style: TextStyle(fontWeight: FontWeight.bold)),
-              Spacer(flex: 1),
+              const Spacer(flex: 1),
+              Checkbox(
+                value: _onlyShowAvailable,
+                onChanged: (newValue) {
+                  _onlyShowAvailable = newValue ?? false;
+                  dnsProvider.changeOnlyShowAvailable(_onlyShowAvailable);
+                },
+              ),
+              Text(l10n.only_show_available),
+              const SizedBox(width: 5),
+              const SizedBox(width: 5, height: 15, child: VerticalDivider(width: 1, thickness: 1)),
+              const SizedBox(width: 10),
               Selector<DnsProvider, int>(
                 selector: (context, dnsProvider) => dnsProvider.filteredResolverVos.length,
                 builder: (context, serverSize, child) {
@@ -240,17 +265,23 @@ class _MainHomeState extends State<HostCheckPage> {
           ),
         ),
         DataCell(
-          TextButton(
-            child: Text(l10n.test),
-          onPressed: () {
-              context.read<DnsProvider>().startSingleTest(vo);
-          },)
-        )
+          Selector<DnsProvider, bool>(
+            builder: (context, isTesting, child) => TextButton(
+              onPressed: isTesting
+                  ? null
+                  : () {
+                      context.read<DnsProvider>().startSingleTest(vo);
+                    },
+              child: Text(l10n.test),
+            ),
+            selector: (context, dnsProvider) => dnsProvider.isTesting,
+          ),
+        ),
       ],
       selected: vo.isSelected,
-      /*      onSelectChanged: (newValue) {
-        dnsProvider.updateSelected(vo, newValue ?? false);
-      },*/
+      onSelectChanged: (newValue) {
+        context.read<DnsProvider>().updateSelected(vo, newValue ?? false);
+      },
     );
   }
 

@@ -290,6 +290,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test'**
   String get test;
+
+  /// No description provided for @only_show_available.
+  ///
+  /// In en, this message translates to:
+  /// **'only available'**
+  String get only_show_available;
+
+  /// description current testing progress
+  ///
+  /// In en, this message translates to:
+  /// **'{cur}/{total} Testing...'**
+  String testing_num_num(Object cur, Object total);
 }
 
 class _AppLocalizationsDelegate

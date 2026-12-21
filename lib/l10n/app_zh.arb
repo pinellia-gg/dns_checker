@@ -56,6 +56,14 @@
     }
   },
   "operation":"操作",
-  "test": "测试"
-
+  "test": "测试",
+  "only_show_available": "仅可用",
+  "testing_num_num": "{cur}/{total} 正在测试...",
+  "@testing_num_num": {
+    "description": "description current testing progress",
+    "placeholders": {
+      "cur": {},
+      "total": {}
+    }
+  }
 }
