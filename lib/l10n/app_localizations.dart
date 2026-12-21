@@ -278,6 +278,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'total: {total_count}'**
   String total_num(Object total_count);
+
+  /// No description provided for @operation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get operation;
+
+  /// No description provided for @test.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get test;
 }
 
 class _AppLocalizationsDelegate

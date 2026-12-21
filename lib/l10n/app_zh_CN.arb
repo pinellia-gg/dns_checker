@@ -53,5 +53,7 @@
     "placeholders": {
       "total_count": {}
     }
-  }
+  },
+  "operation": "操作",
+  "test": "测试"
 }

@@ -104,4 +104,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String total_num(Object total_count) {
     return 'total: $total_count';
   }
+
+  @override
+  String get operation => 'Operation';
+
+  @override
+  String get test => 'Test';
 }

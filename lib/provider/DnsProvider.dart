@@ -94,6 +94,40 @@ class DnsProvider extends ChangeNotifier {
     _notifyTestFinished();
   }
 
+  Future<void> startSingleTest(DnsResolverVo vo) async {
+    _checkTestItems();
+    _notifyTestStarted();
+
+    _clearRecordForVo(vo);
+
+    _requestStop = false;
+
+    Logger.iLog(
+      tag,
+      " ==TEST SINGLE START== , "
+      "server name: ${vo.resolver.name}, "
+      "thread:${_dnsCheckOptions.threadCount},"
+      "timeout:${_dnsCheckOptions.timeoutMs}, "
+      "domain:${_dnsCheckOptions.domain},"
+      "tcp:${_dnsCheckOptions.testTcp}, "
+      "udp:${_dnsCheckOptions.testUdp},"
+      " doh:${dnsCheckOptions.testDoH}, "
+      "noLog:${_dnsCheckOptions.filterNoLog}, "
+      "noFilter:${dnsCheckOptions.noContentFilter}",
+    );
+    // await _startTestItems();
+
+    await _testSingleServer(vo);
+
+    _notifyTestFinished();
+  }
+
+  void _clearRecordForVo(DnsResolverVo vo) {
+    vo.result.dohTestResult = SingleTestResult();
+    vo.result.tcpTestResult = SingleTestResult();
+    vo.result.udpTestResult = SingleTestResult();
+  }
+
   void _clearOldData() {
     for (final resolverVo in filteredResolverVos) {
       resolverVo.result = DnsResolverTestResult();
@@ -124,45 +158,24 @@ class DnsProvider extends ChangeNotifier {
     for (final resolverVo in filteredResolverVos) {
       if (_dnsCheckOptions.testTcp) {
         for (final dnsServer in resolverVo.resolver.dnsServers) {
-          for (
-            var attempt = 0;
-            attempt < _dnsCheckOptions.testCount;
-            attempt++
-          ) {
-            testTasks.insert(
-              testTasks.length,
-              _TestTask(resolverVo, dnsServer, DnsProtocol.tcp),
-            );
+          for (var attempt = 0; attempt < _dnsCheckOptions.testCount; attempt++) {
+            testTasks.insert(testTasks.length, _TestTask(resolverVo, dnsServer, DnsProtocol.tcp));
           }
         }
       }
 
       if (_dnsCheckOptions.testUdp) {
         for (final dnsServer in resolverVo.resolver.dnsServers) {
-          for (
-            var attempt = 0;
-            attempt < _dnsCheckOptions.testCount;
-            attempt++
-          ) {
-            testTasks.insert(
-              testTasks.length,
-              _TestTask(resolverVo, dnsServer, DnsProtocol.udp),
-            );
+          for (var attempt = 0; attempt < _dnsCheckOptions.testCount; attempt++) {
+            testTasks.insert(testTasks.length, _TestTask(resolverVo, dnsServer, DnsProtocol.udp));
           }
         }
       }
 
       if (_dnsCheckOptions.testDoH) {
         for (final dnsServer in resolverVo.resolver.dnsServers) {
-          for (
-            var attempt = 0;
-            attempt < _dnsCheckOptions.testCount;
-            attempt++
-          ) {
-            testTasks.insert(
-              testTasks.length,
-              _TestTask(resolverVo, dnsServer, DnsProtocol.doh),
-            );
+          for (var attempt = 0; attempt < _dnsCheckOptions.testCount; attempt++) {
+            testTasks.insert(testTasks.length, _TestTask(resolverVo, dnsServer, DnsProtocol.doh));
           }
         }
       }
@@ -185,6 +198,52 @@ class DnsProvider extends ChangeNotifier {
 
     await Future.wait(List.generate(workerCount, (_) => worker()));
   }
+
+  Future<void> _testSingleServer(DnsResolverVo vo) async {
+    final testTasks = <_TestTask>[];
+
+    if (_dnsCheckOptions.testTcp) {
+      for (final dnsServer in vo.resolver.dnsServers) {
+        for (var attempt = 0; attempt < _dnsCheckOptions.testCount; attempt++) {
+          testTasks.insert(testTasks.length, _TestTask(vo, dnsServer, DnsProtocol.tcp));
+        }
+      }
+    }
+
+    if (_dnsCheckOptions.testUdp) {
+      for (final dnsServer in vo.resolver.dnsServers) {
+        for (var attempt = 0; attempt < _dnsCheckOptions.testCount; attempt++) {
+          testTasks.insert(testTasks.length, _TestTask(vo, dnsServer, DnsProtocol.udp));
+        }
+      }
+    }
+
+    if (_dnsCheckOptions.testDoH) {
+      for (final dnsServer in vo.resolver.dnsServers) {
+        for (var attempt = 0; attempt < _dnsCheckOptions.testCount; attempt++) {
+          testTasks.insert(testTasks.length, _TestTask(vo, dnsServer, DnsProtocol.doh));
+        }
+      }
+    }
+
+    if (testTasks.isEmpty) return;
+
+    var nextTaskIndex = 0;
+    final workerCount = _dnsCheckOptions.testCount.clamp(1, testTasks.length);
+
+    Future<void> worker() async {
+      while (!_requestStop && nextTaskIndex < testTasks.length) {
+        // Dart 的事件循环会在 await 前同步执行这段代码，因此不会有两个 worker
+        // 取到同一个任务。
+        final task = testTasks[nextTaskIndex++];
+        await _executeTestTask(task);
+        notifyListeners();
+      }
+    }
+
+    await Future.wait(List.generate(workerCount, (_) => worker()));
+  }
+
 
   /// 支持TCP、UDP、DOH
   Future<void> _testServersProtocol(DnsProtocol protocol) async {
@@ -253,10 +312,7 @@ class DnsProvider extends ChangeNotifier {
   }
 
   Future<bool> _checkAndDownloadDnsData() async {
-    final lastDownTime = ConfigManager().readInt(
-      ConfigConstants.KEY_LAST_DOWNLOAD_TIME,
-      defaultValue: 0,
-    );
+    final lastDownTime = ConfigManager().readInt(ConfigConstants.KEY_LAST_DOWNLOAD_TIME, defaultValue: 0);
     final timeDiff = DateTime.now().millisecondsSinceEpoch - lastDownTime;
     var isSuccess = true;
 
@@ -264,10 +320,7 @@ class DnsProvider extends ChangeNotifier {
       isSuccess = await _dnsRep.downloadFiles();
 
       if (isSuccess) {
-        ConfigManager().save(
-          ConfigConstants.KEY_LAST_DOWNLOAD_TIME,
-          DateTime.now().millisecondsSinceEpoch,
-        );
+        ConfigManager().save(ConfigConstants.KEY_LAST_DOWNLOAD_TIME, DateTime.now().millisecondsSinceEpoch);
       }
     }
 
@@ -281,11 +334,8 @@ class DnsProvider extends ChangeNotifier {
   }
 
   void _checkTestItems() {
-    if (_dnsCheckOptions.testTcp == false &&
-        _dnsCheckOptions.testUdp == false &&
-        _dnsCheckOptions.testDoH == false) {
-      _dnsCheckOptions.testTcp = _dnsCheckOptions.testUdp =
-          _dnsCheckOptions.testDoH = true;
+    if (_dnsCheckOptions.testTcp == false && _dnsCheckOptions.testUdp == false && _dnsCheckOptions.testDoH == false) {
+      _dnsCheckOptions.testTcp = _dnsCheckOptions.testUdp = _dnsCheckOptions.testDoH = true;
     }
     notifyListeners();
   }
@@ -419,10 +469,7 @@ class DnsProvider extends ChangeNotifier {
     _requestStop = true;
   }
 
-  void _sendSnackBarMsg(
-    String content, {
-    SnackBarMsgLevel level = SnackBarMsgLevel.TIP,
-  }) {
+  void _sendSnackBarMsg(String content, {SnackBarMsgLevel level = SnackBarMsgLevel.TIP}) {
     _messageController.add(SnackBarMessage(content, level: level));
   }
 

@@ -103,6 +103,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String total_num(Object total_count) {
     return '共计: $total_count';
   }
+
+  @override
+  String get operation => '操作';
+
+  @override
+  String get test => '测试';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -201,4 +207,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String total_num(Object total_count) {
     return '共计: $total_count';
   }
+
+  @override
+  String get operation => '操作';
+
+  @override
+  String get test => '测试';
 }

@@ -54,5 +54,7 @@
     "placeholders": {
       "total_count": {}
     }
-  }
+  },
+  "operation": "Operation",
+  "test": "Test"
 }

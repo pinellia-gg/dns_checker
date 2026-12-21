@@ -1,4 +1,3 @@
-
 import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/StringExt.dart';
 import 'package:dns_checker/l10n/app_localizations.dart';
@@ -44,7 +43,6 @@ class _MainHomeState extends State<HostCheckPage> {
   void _subscribeMsg() {
     final dnsProvider = context.read<DnsProvider>();
     dnsProvider.messageController.listen((msg) {
-
       if (!context.mounted) return;
 
       Color color = Colors.white;
@@ -71,7 +69,6 @@ class _MainHomeState extends State<HostCheckPage> {
   }
 
   Widget _buildBody() {
-
     return Container(
       padding: EdgeInsets.all(3),
       color: Colors.white,
@@ -79,10 +76,7 @@ class _MainHomeState extends State<HostCheckPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Card(
-            child: Container(
-              padding: EdgeInsets.all(8),
-              child: _buildFuncArea(),
-            ),
+            child: Container(padding: EdgeInsets.all(8), child: _buildFuncArea()),
           ),
 
           SizedBox(height: 10),
@@ -121,11 +115,7 @@ class _MainHomeState extends State<HostCheckPage> {
                 },
                 child: Consumer<DnsProvider>(
                   builder: (context, dnsProvider, child) {
-                    return Text(
-                      dnsProvider.isTesting
-                          ? l10n.stopTesting
-                          : l10n.startTesting,
-                    );
+                    return Text(dnsProvider.isTesting ? l10n.stopTesting : l10n.startTesting);
                   },
                 ),
               );
@@ -149,14 +139,10 @@ class _MainHomeState extends State<HostCheckPage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(width: 20, height: 20),
-              Text(
-                l10n.dns_server_list,
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
+              Text(l10n.dns_server_list, style: TextStyle(fontWeight: FontWeight.bold)),
               Spacer(flex: 1),
               Selector<DnsProvider, int>(
-                selector: (context, dnsProvider) =>
-                    dnsProvider.filteredResolverVos.length,
+                selector: (context, dnsProvider) => dnsProvider.filteredResolverVos.length,
                 builder: (context, serverSize, child) {
                   return Text(l10n.total_num(serverSize));
                 },
@@ -188,25 +174,36 @@ class _MainHomeState extends State<HostCheckPage> {
     final table = DataTable(
       columns: <DataColumn>[
         // DataColumn(label: Text("")),
-        DataColumn(label: Text("No.")),
-        DataColumn(label: Text(l10n.name)),
-        DataColumn(label: Text("TCP")),
-        DataColumn(label: Text("UDP")),
-        DataColumn(label: Text("DoH")),
+        DataColumn(
+          label: Text("No.", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        DataColumn(
+          label: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        DataColumn(
+          label: Text("TCP", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        DataColumn(
+          label: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        DataColumn(
+          label: Text("DoH", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        DataColumn(
+          label: Text(l10n.operation, style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
       ],
-      rows: <DataRow>[
-        for (DnsResolverVo vo in dnsResolverVos) _buildDnsRow(vo),
-      ],
+      rows: <DataRow>[for (DnsResolverVo vo in dnsResolverVos) _buildDnsRow(vo)],
     );
 
-    final scs = SingleChildScrollView(
-      child: table,
-    );
+    final scs = SingleChildScrollView(child: table);
 
     return scs;
   }
 
   DataRow _buildDnsRow(DnsResolverVo vo) {
+    final l10n = AppLocalizations.of(context)!;
+
     return DataRow(
       cells: <DataCell>[
         DataCell(Text("${vo.index}")),
@@ -242,14 +239,20 @@ class _MainHomeState extends State<HostCheckPage> {
             lostRate: vo.result.dohTestResult.packageLostRate,
           ),
         ),
+        DataCell(
+          TextButton(
+            child: Text(l10n.test),
+          onPressed: () {
+              context.read<DnsProvider>().startSingleTest(vo);
+          },)
+        )
       ],
       selected: vo.isSelected,
-/*      onSelectChanged: (newValue) {
+      /*      onSelectChanged: (newValue) {
         dnsProvider.updateSelected(vo, newValue ?? false);
       },*/
     );
   }
-
 
   Widget _buildServerItem(int index, DnsResolverVo resolverVo) {
     final row = Row(
@@ -331,12 +334,7 @@ class _MainHomeState extends State<HostCheckPage> {
     );
   }
 
-  Widget _buildLatencyResult({
-    required int min,
-    required int max,
-    required int average,
-    required double lostRate,
-  }) {
+  Widget _buildLatencyResult({required int min, required int max, required int average, required double lostRate}) {
     final l10n = AppLocalizations.of(context)!;
     final Color lostColor;
     if (lostRate > 0) {
@@ -359,25 +357,13 @@ class _MainHomeState extends State<HostCheckPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            _latencyToText(min),
-            style: const TextStyle(color: Colors.green),
-          ),
+          Text(_latencyToText(min), style: const TextStyle(color: Colors.green)),
           const Text(" / "),
-          Text(
-            _latencyToText(max),
-            style: const TextStyle(color: Colors.orange),
-          ),
+          Text(_latencyToText(max), style: const TextStyle(color: Colors.orange)),
           const Text(" / "),
-          Text(
-            _latencyToText(average),
-            style: const TextStyle(color: Colors.blue),
-          ),
+          Text(_latencyToText(average), style: const TextStyle(color: Colors.blue)),
           const Text(" / "),
-          Text(
-            "${(lostRate * 100).toInt()}%",
-            style: TextStyle(color: lostColor),
-          ),
+          Text("${(lostRate * 100).toInt()}%", style: TextStyle(color: lostColor)),
         ],
       ),
     );
@@ -412,10 +398,7 @@ class _MainHomeState extends State<HostCheckPage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 4.0,
-                vertical: 8.0,
-              ),
+              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
               // Adjust padding
               counterText: "",
             ),
@@ -446,10 +429,7 @@ class _MainHomeState extends State<HostCheckPage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 4.0,
-                vertical: 8.0,
-              ),
+              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
               // Adjust padding
               counterText: "",
             ),
@@ -481,10 +461,7 @@ class _MainHomeState extends State<HostCheckPage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 4.0,
-                vertical: 8.0,
-              ),
+              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
               // Adjust padding
               counterText: "",
             ),
@@ -516,10 +493,7 @@ class _MainHomeState extends State<HostCheckPage> {
                 textAlign: TextAlign.center,
               ),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 4.0,
-                vertical: 8.0,
-              ),
+              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
               // Adjust padding
               counterText: "",
             ),
@@ -535,10 +509,7 @@ class _MainHomeState extends State<HostCheckPage> {
       child: IntrinsicHeight(
         child: Row(
           children: [
-            Text(
-              l10n.testConfiguration,
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            Text(l10n.testConfiguration, style: TextStyle(fontWeight: FontWeight.bold)),
             const VerticalDivider(
               width: 36, // 占用的总宽度
               thickness: 1, // 线宽
@@ -579,8 +550,7 @@ class _MainHomeState extends State<HostCheckPage> {
         Text("TCP:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) =>
-              dnsProvider.dnsCheckOptions.testTcp,
+          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testTcp,
           builder: (context, testTcp, child) {
             return Checkbox(
               value: testTcp,
@@ -589,9 +559,7 @@ class _MainHomeState extends State<HostCheckPage> {
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
                       context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(
-                          testTcp: it == true,
-                        ),
+                        dnsProvider.dnsCheckOptions.copyWith(testTcp: it == true),
                       );
                     },
             );
@@ -603,8 +571,7 @@ class _MainHomeState extends State<HostCheckPage> {
         Text("UDP:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) =>
-              dnsProvider.dnsCheckOptions.testUdp,
+          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testUdp,
           builder: (context, testUdp, child) {
             return Checkbox(
               value: testUdp,
@@ -613,9 +580,7 @@ class _MainHomeState extends State<HostCheckPage> {
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
                       context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(
-                          testUdp: it == true,
-                        ),
+                        dnsProvider.dnsCheckOptions.copyWith(testUdp: it == true),
                       );
                     },
             );
@@ -627,19 +592,14 @@ class _MainHomeState extends State<HostCheckPage> {
         Text("DoH:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) =>
-              dnsProvider.dnsCheckOptions.testDoH,
+          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testDoH,
           builder: (context, testDoH, child) {
             return Checkbox(
               value: testDoH,
               onChanged: _isTestStarted
                   ? null
                   : (it) {
-                      dnsProvider.updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(
-                          testDoH: it == true,
-                        ),
-                      );
+                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testDoH: it == true));
                     },
             );
           },
@@ -669,8 +629,7 @@ class _MainHomeState extends State<HostCheckPage> {
         Text(l10n.noLogging),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) =>
-              dnsProvider.dnsCheckOptions.filterNoLog,
+          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.filterNoLog,
           builder: (context, noLog, child) {
             return Checkbox(
               value: noLog,
@@ -679,9 +638,7 @@ class _MainHomeState extends State<HostCheckPage> {
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
                       context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(
-                          filterNoLog: it == true,
-                        ),
+                        dnsProvider.dnsCheckOptions.copyWith(filterNoLog: it == true),
                       );
                     },
             );
@@ -691,8 +648,7 @@ class _MainHomeState extends State<HostCheckPage> {
         Text(l10n.noContentFiltering),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) =>
-              dnsProvider.dnsCheckOptions.noContentFilter,
+          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.noContentFilter,
           builder: (context, noContentFilter, child) {
             return Checkbox(
               value: noContentFilter,
@@ -701,9 +657,7 @@ class _MainHomeState extends State<HostCheckPage> {
                   : (it) {
                       // dnsProvider.updateConfig(testUdp: it == true);
                       context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(
-                          noContentFilter: it == true,
-                        ),
+                        dnsProvider.dnsCheckOptions.copyWith(noContentFilter: it == true),
                       );
                     },
             );
@@ -718,34 +672,24 @@ class _MainHomeState extends State<HostCheckPage> {
   void _addObservers() {
     final dnsProvider = context.read<DnsProvider>();
     _domainEditCtrl.addListener(() {
-      dnsProvider.updateTestOptions(
-        dnsProvider.dnsCheckOptions.copyWith(
-          domain: _domainEditCtrl.text.trim(),
-        ),
-      );
+      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(domain: _domainEditCtrl.text.trim()));
     });
 
     _threadCountCtrl.addListener(() {
       dnsProvider.updateTestOptions(
-        dnsProvider.dnsCheckOptions.copyWith(
-          threadCount: _threadCountCtrl.text.trim().toInt(3),
-        ),
+        dnsProvider.dnsCheckOptions.copyWith(threadCount: _threadCountCtrl.text.trim().toInt(3)),
       );
     });
 
     _timeoutEditCtrl.addListener(() {
       dnsProvider.updateTestOptions(
-        dnsProvider.dnsCheckOptions.copyWith(
-          timeoutMs: _timeoutEditCtrl.text.trim().toInt(3000),
-        ),
+        dnsProvider.dnsCheckOptions.copyWith(timeoutMs: _timeoutEditCtrl.text.trim().toInt(3000)),
       );
     });
 
     _checkCountCtrl.addListener(() {
       dnsProvider.updateTestOptions(
-        dnsProvider.dnsCheckOptions.copyWith(
-          testCount: _checkCountCtrl.text.trim().toInt(3),
-        ),
+        dnsProvider.dnsCheckOptions.copyWith(testCount: _checkCountCtrl.text.trim().toInt(3)),
       );
     });
   }
@@ -779,10 +723,7 @@ class _MainHomeState extends State<HostCheckPage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  l10n.ipAddress,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
+                Text(l10n.ipAddress, style: TextStyle(fontWeight: FontWeight.bold)),
                 SelectableText(ipSet.join(" , ")),
               ],
             ),
@@ -792,10 +733,7 @@ class _MainHomeState extends State<HostCheckPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l10n.hostname,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  Text(l10n.hostname, style: TextStyle(fontWeight: FontWeight.bold)),
                   SelectableText(hostSet.join(" , ")),
                 ],
               ),
@@ -806,10 +744,7 @@ class _MainHomeState extends State<HostCheckPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l10n.port,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  Text(l10n.port, style: TextStyle(fontWeight: FontWeight.bold)),
                   Text(port.toString()),
                 ],
               ),
@@ -820,10 +755,7 @@ class _MainHomeState extends State<HostCheckPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    "DoH:",
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  const Text("DoH:", style: TextStyle(fontWeight: FontWeight.bold)),
                   SelectableText("https://${hostSet.first}/dns-query"),
                 ],
               ),
@@ -833,10 +765,7 @@ class _MainHomeState extends State<HostCheckPage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  l10n.noLogging,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
+                Text(l10n.noLogging, style: TextStyle(fontWeight: FontWeight.bold)),
                 if (noLog) Text(l10n.yes) else Text(l10n.no),
               ],
             ),
@@ -844,10 +773,7 @@ class _MainHomeState extends State<HostCheckPage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  l10n.contentFiltering,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
+                Text(l10n.contentFiltering, style: TextStyle(fontWeight: FontWeight.bold)),
                 if (noContentFilter) Text(l10n.none) else Text(l10n.enabled),
               ],
             ),
