@@ -93,4 +93,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failed_to_load_dns_server_list =>
       'Failed to fetch dns server list.';
+
+  @override
+  String get server_list => 'Server List';
+
+  @override
+  String get dns_server_list => 'DNS Server List';
+
+  @override
+  String total_num(Object total_count) {
+    return 'total: $total_count';
+  }
 }

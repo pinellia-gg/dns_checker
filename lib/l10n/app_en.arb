@@ -45,5 +45,14 @@
   "none": "None",
   "close": "Close",
   "ip_optimization": "IP Optimization",
-  "failed_to_load_dns_server_list": "Failed to fetch dns server list."
+  "failed_to_load_dns_server_list": "Failed to fetch dns server list.",
+  "server_list": "Server List",
+  "dns_server_list": "DNS Server List",
+  "total_num": "total: {total_count}",
+  "@total_num": {
+    "description": "total count",
+    "placeholders": {
+      "total_count": {}
+    }
+  }
 }

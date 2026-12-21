@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/StringExt.dart';
@@ -34,8 +33,6 @@ class _MainHomeState extends State<HostCheckPage> {
 
   var _isTestStarted = false;
 
-  late StreamSubscription<SnackBarMessage> _messageSub;
-
   @override
   void initState() {
     super.initState();
@@ -47,20 +44,21 @@ class _MainHomeState extends State<HostCheckPage> {
   void _subscribeMsg() {
     final dnsProvider = context.read<DnsProvider>();
     dnsProvider.messageController.listen((msg) {
-      if (context.mounted) {
-        Color color = Colors.white;
-        if (msg.msgLevel == SnackBarMsgLevel.WARNING) {
-          color = Colors.yellow;
-        } else if (msg.msgLevel == SnackBarMsgLevel.ERROR) {
-          color = Colors.red;
-        }
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg.content, style: TextStyle(color: color)),
-          ),
-        );
+      if (!context.mounted) return;
+
+      Color color = Colors.white;
+      if (msg.msgLevel == SnackBarMsgLevel.WARNING) {
+        color = Colors.yellow;
+      } else if (msg.msgLevel == SnackBarMsgLevel.ERROR) {
+        color = Colors.red;
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg.content, style: TextStyle(color: color)),
+        ),
+      );
     });
   }
 
@@ -73,10 +71,33 @@ class _MainHomeState extends State<HostCheckPage> {
   }
 
   Widget _buildBody() {
+
+    return Container(
+      padding: EdgeInsets.all(3),
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Card(
+            child: Container(
+              padding: EdgeInsets.all(8),
+              child: _buildFuncArea(),
+            ),
+          ),
+
+          SizedBox(height: 10),
+
+          Expanded(child: Card(child: _buildDnsArea())),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFuncArea() {
     final dnsProvider = context.watch<DnsProvider>();
     final l10n = AppLocalizations.of(context)!;
 
-    Column c = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildConfigRow(),
@@ -113,22 +134,41 @@ class _MainHomeState extends State<HostCheckPage> {
         ),
       ],
     );
+  }
 
-    return Container(
-      padding: EdgeInsets.all(3),
-      color: Colors.white,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Card(
-            child: Container(padding: EdgeInsets.all(8), child: c),
+  Widget _buildDnsArea() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.all(14.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(width: 20, height: 20),
+              Text(
+                l10n.dns_server_list,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Spacer(flex: 1),
+              Selector<DnsProvider, int>(
+                selector: (context, dnsProvider) =>
+                    dnsProvider.filteredResolverVos.length,
+                builder: (context, serverSize, child) {
+                  return Text(l10n.total_num(serverSize));
+                },
+              ),
+            ],
           ),
+        ),
 
-          SizedBox(height: 10),
+        SizedBox(height: 5),
 
-          Expanded(child: Card(child: _buildDnsTable())),
-        ],
-      ),
+        Expanded(child: _buildDnsTableV2()),
+      ],
     );
   }
 
@@ -140,96 +180,76 @@ class _MainHomeState extends State<HostCheckPage> {
     _timeoutEditCtrl.text = "${dnsProvider.dnsCheckOptions.timeoutMs}";
   }
 
-  Widget _buildDnsTable() {
+  Widget _buildDnsTableV2() {
     final dnsProvider = context.watch<DnsProvider>();
     final dnsResolverVos = dnsProvider.filteredResolverVos;
     final l10n = AppLocalizations.of(context)!;
 
-    final titleRow = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          width: 400,
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(0),
-          ),
-          child: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-
-        Container(
-          width: 250,
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(0),
-          ),
-          child: Text("TCP", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-
-        Container(
-          width: 250,
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(0),
-          ),
-          child: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        Container(
-          width: 250,
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(0),
-          ),
-          child: const Text(
-            "DoH",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
+    final table = DataTable(
+      columns: <DataColumn>[
+        // DataColumn(label: Text("")),
+        DataColumn(label: Text("No.")),
+        DataColumn(label: Text(l10n.name)),
+        DataColumn(label: Text("TCP")),
+        DataColumn(label: Text("UDP")),
+        DataColumn(label: Text("DoH")),
+      ],
+      rows: <DataRow>[
+        for (DnsResolverVo vo in dnsResolverVos) _buildDnsRow(vo),
       ],
     );
 
-    /*    final listView = ListView.builder(
-      itemCount: dnsResolverVos.length,
-      itemBuilder: (context, index) {
-        final resolverVo = dnsResolverVos[index];
-        return _buildServerItem(index, resolverVo);
-      },
-    );*/
+    final scs = SingleChildScrollView(
+      child: table,
+    );
 
-    return Container(
-      padding: EdgeInsets.all(8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.totalServers(dnsResolverVos.length)),
-          SizedBox(height: 12),
-          titleRow,
-          Expanded(
-            child: Consumer<DnsProvider>(
-              builder: (context, dnsProvider, child) {
-                final voList = dnsProvider.filteredResolverVos;
-                return ListView.builder(
-                  itemCount: voList.length,
-                  itemBuilder: (context, index) {
-                    final resolverVo = voList[index];
-                    return _buildServerItem(index, resolverVo);
-                  },
-                );
-              },
-            ),
+    return scs;
+  }
+
+  DataRow _buildDnsRow(DnsResolverVo vo) {
+    return DataRow(
+      cells: <DataCell>[
+        DataCell(Text("${vo.index}")),
+        DataCell(
+          GestureDetector(
+            onTap: () {
+              _showServerInfoDialog(vo);
+            },
+            child: Text(vo.resolver.name),
           ),
-        ],
-      ),
+        ),
+        DataCell(
+          _buildLatencyResult(
+            min: vo.result.tcpTestResult.min,
+            max: vo.result.tcpTestResult.max,
+            average: vo.result.tcpTestResult.average,
+            lostRate: vo.result.tcpTestResult.packageLostRate,
+          ),
+        ),
+        DataCell(
+          _buildLatencyResult(
+            min: vo.result.udpTestResult.min,
+            max: vo.result.udpTestResult.max,
+            average: vo.result.udpTestResult.average,
+            lostRate: vo.result.udpTestResult.packageLostRate,
+          ),
+        ),
+        DataCell(
+          _buildLatencyResult(
+            min: vo.result.dohTestResult.min,
+            max: vo.result.dohTestResult.max,
+            average: vo.result.dohTestResult.average,
+            lostRate: vo.result.dohTestResult.packageLostRate,
+          ),
+        ),
+      ],
+      selected: vo.isSelected,
+/*      onSelectChanged: (newValue) {
+        dnsProvider.updateSelected(vo, newValue ?? false);
+      },*/
     );
   }
+
 
   Widget _buildServerItem(int index, DnsResolverVo resolverVo) {
     final row = Row(
@@ -375,7 +395,7 @@ class _MainHomeState extends State<HostCheckPage> {
           width: 200,
           child: TextField(
             controller: _domainEditCtrl,
-            maxLength: 2,
+            maxLength: 50,
             maxLines: 1,
             enabled: !_isTestStarted,
             textAlign: TextAlign.center,
@@ -508,14 +528,6 @@ class _MainHomeState extends State<HostCheckPage> {
         SizedBox(width: 20),
       ],
     );
-
-    // Row domainRow = Row(
-    //   mainAxisSize: MainAxisSize.min,
-    //   crossAxisAlignment: CrossAxisAlignment.center,
-    //   children: [
-    //
-    //   ],
-    // );
 
     return Container(
       padding: EdgeInsets.all(4),

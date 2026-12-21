@@ -45,5 +45,14 @@
   "none": "无",
   "close": "关闭",
   "ip_optimization": "IP 优选",
-  "failed_to_load_dns_server_list": "获取DNS服务器列表失败"
+  "failed_to_load_dns_server_list": "获取DNS服务器列表失败",
+  "server_list": "服务器列表",
+  "dns_server_list": "DNS 服务器列表",
+  "total_num": "共计: {total_count}",
+  "@total_num": {
+    "description": "total count",
+    "placeholders": {
+      "total_count": {}
+    }
+  }
 }

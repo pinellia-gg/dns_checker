@@ -9,6 +9,7 @@ import 'package:dns_checker/entity/DnsServer.dart';
 import 'package:dns_checker/entity/SingleTestResult.dart';
 import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/DnsResolverExt.dart';
+import 'package:dns_checker/ext/ListExt.dart';
 import 'package:dns_checker/native/dns_hickory_ffi.dart';
 import 'package:dns_checker/repository/DnsDataReposifoty.dart';
 import 'package:dns_checker/util/Logger.dart';
@@ -67,9 +68,6 @@ class DnsProvider extends ChangeNotifier {
 
     _requestStop = false;
 
-    // final dataReady = await _checkAndDownloadDnsData();
-    //todo tobe removed
-    _dataReady = false;
     if (!_dataReady) {
       Logger.eLog(tag, "data set not ready");
       _sendSnackBarMsg(l10n.failed_to_load_dns_server_list);
@@ -357,6 +355,14 @@ class DnsProvider extends ChangeNotifier {
 
     filteredResolverVos.clear();
     filteredResolverVos.addAll(list);
+    filteredResolverVos.forIndex((index, vo) {
+      vo.index = index + 1;
+    });
+  }
+
+  void updateSelected(DnsResolverVo vo, bool selected) {
+    filteredResolverVos[vo.index - 1].isSelected = selected;
+    notifyListeners();
   }
 
   void _notifyTestStarted() {

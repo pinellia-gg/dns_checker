@@ -260,6 +260,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to fetch dns server list.'**
   String get failed_to_load_dns_server_list;
+
+  /// No description provided for @server_list.
+  ///
+  /// In en, this message translates to:
+  /// **'Server List'**
+  String get server_list;
+
+  /// No description provided for @dns_server_list.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS Server List'**
+  String get dns_server_list;
+
+  /// total count
+  ///
+  /// In en, this message translates to:
+  /// **'total: {total_count}'**
+  String total_num(Object total_count);
 }
 
 class _AppLocalizationsDelegate

@@ -92,6 +92,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get failed_to_load_dns_server_list => '获取DNS服务器列表失败';
+
+  @override
+  String get server_list => '服务器列表';
+
+  @override
+  String get dns_server_list => 'DNS 服务器列表';
+
+  @override
+  String total_num(Object total_count) {
+    return '共计: $total_count';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -179,4 +190,15 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get failed_to_load_dns_server_list => '获取DNS服务器列表失败';
+
+  @override
+  String get server_list => '服务器列表';
+
+  @override
+  String get dns_server_list => 'DNS 服务器列表';
+
+  @override
+  String total_num(Object total_count) {
+    return '共计: $total_count';
+  }
 }
