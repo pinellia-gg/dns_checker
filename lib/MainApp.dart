@@ -1,5 +1,4 @@
 import 'package:dns_checker/MainNavigationView.dart';
-import 'package:dns_checker/page/HostCheckPage.dart';
 import 'package:dns_checker/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
