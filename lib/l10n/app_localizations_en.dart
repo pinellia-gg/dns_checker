@@ -130,4 +130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get network_type_colon => 'Network Type:';
+
+  @override
+  String get search => 'Search';
 }

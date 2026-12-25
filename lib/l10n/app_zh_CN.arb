@@ -68,5 +68,6 @@
     }
   },
   "network_type": "网络类型",
-  "network_type_colon": "网络类型:"
+  "network_type_colon": "网络类型:",
+  "search": "搜索"
 }

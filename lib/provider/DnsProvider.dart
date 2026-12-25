@@ -56,6 +56,8 @@ class DnsProvider extends ChangeNotifier {
 
   int get testVoSize => _testedVoSet.length;
 
+  String _searchKey = "";
+
   DnsProvider() {
     _loadSavedConfig();
     prepareData();
@@ -412,6 +414,8 @@ class DnsProvider extends ChangeNotifier {
         if (!_isServerAvailable(resolverVo)) continue;
       }
 
+      if (_searchKey.isNotEmpty && !resolverVo.resolver.name.contains(_searchKey)) continue;
+
       list.add(resolverVo);
     }
 
@@ -568,6 +572,12 @@ class DnsProvider extends ChangeNotifier {
 
   void _sendSnackBarMsg(String content, {SnackBarMsgLevel level = SnackBarMsgLevel.TIP}) {
     _messageController.add(SnackBarMessage(content, level: level));
+  }
+
+  void updateSearchKey(String newKey) {
+    _searchKey = newKey;
+    _updateFilterResult();
+    notifyListeners();
   }
 
   @override

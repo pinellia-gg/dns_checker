@@ -326,6 +326,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Network Type:'**
   String get network_type_colon;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
 }
 
 class _AppLocalizationsDelegate

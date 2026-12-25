@@ -129,6 +129,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get network_type_colon => '网络类型:';
+
+  @override
+  String get search => '搜索';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -250,4 +253,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get network_type_colon => '网络类型:';
+
+  @override
+  String get search => '搜索';
 }

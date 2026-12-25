@@ -69,5 +69,6 @@
     }
   },
   "network_type": "Network Type",
-  "network_type_colon": "Network Type:"
+  "network_type_colon": "Network Type:",
+  "search": "Search"
 }

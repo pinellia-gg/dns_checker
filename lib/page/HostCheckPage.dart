@@ -34,6 +34,8 @@ class _MainHomeState extends State<HostCheckPage> {
 
   var _onlyShowAvailable = false;
 
+  var _isSearching = false;
+
   @override
   void initState() {
     super.initState();
@@ -154,6 +156,51 @@ class _MainHomeState extends State<HostCheckPage> {
             children: [
               const SizedBox(width: 20, height: 20),
               Text(l10n.dns_server_list, style: TextStyle(fontWeight: FontWeight.bold)),
+              SizedBox(width: 20),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                alignment: Alignment.centerRight,
+                child: _isSearching
+                    ? SizedBox(
+                        width: 250,
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: l10n.search,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                            prefixIconConstraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                            suffixIconConstraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                            prefixIcon: const Icon(Icons.search, size: 18),
+                            suffixIcon: IconButton(
+                              iconSize: 18,
+                              padding: EdgeInsets.zero,
+                              onPressed: () {
+                                setState(() {
+                                  _isSearching = false;
+                                  dnsProvider.updateSearchKey("");
+                                });
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                          ),
+                          style: TextStyle(fontSize: 12),
+                          onChanged: (searchKey) {
+                            dnsProvider.updateSearchKey(searchKey);
+                          },
+                        ),
+                      )
+                    : IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _isSearching = true;
+                          });
+                        },
+                        icon: const Icon(Icons.search),
+                      ),
+              ),
+
               const Spacer(flex: 1),
               Checkbox(
                 value: _onlyShowAvailable,
@@ -284,7 +331,6 @@ class _MainHomeState extends State<HostCheckPage> {
       },
     );
   }
-
 
   Widget _buildLatencyResult({required int min, required int max, required int average, required double lostRate}) {
     final l10n = AppLocalizations.of(context)!;
