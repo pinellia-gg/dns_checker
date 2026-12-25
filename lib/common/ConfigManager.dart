@@ -53,16 +53,7 @@ class ConfigManager {
   DnsCheckOptions getDnsCheckOptions() => _appConfig.dnsCheckOptions;
 
   void updateDnsCheckOptions(DnsCheckOptions options) {
-    _appConfig.dnsCheckOptions
-      ..domain = options.domain
-      ..timeoutMs = options.timeoutMs
-      ..threadCount = options.threadCount
-      ..testCount = options.testCount
-      ..testTcp = options.testTcp
-      ..testUdp = options.testUdp
-      ..testDoH = options.testDoH
-      ..filterNoLog = options.filterNoLog
-      ..noContentFilter = options.noContentFilter;
+    _appConfig.dnsCheckOptions = options;
 
     _saveConfig();
   }

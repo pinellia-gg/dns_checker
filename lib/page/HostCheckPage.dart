@@ -576,10 +576,6 @@ class _MainHomeState extends State<HostCheckPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(l10n.testItems, style: TextStyle(fontWeight: FontWeight.bold)),
-        SizedBox(width: 38),
-
-        Text("TCP:"),
-        SizedBox(width: 4),
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testTcp,
           builder: (context, testTcp, child) {
@@ -596,10 +592,10 @@ class _MainHomeState extends State<HostCheckPage> {
             );
           },
         ),
+        Text("TCP"),
 
         SizedBox(width: 12),
 
-        Text("UDP:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testUdp,
@@ -617,10 +613,10 @@ class _MainHomeState extends State<HostCheckPage> {
             );
           },
         ),
+        Text("UDP"),
 
         SizedBox(width: 12),
 
-        Text("DoH:"),
         SizedBox(width: 4),
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testDoH,
@@ -635,6 +631,7 @@ class _MainHomeState extends State<HostCheckPage> {
             );
           },
         ),
+        Text("DoH"),
       ],
     );
 
@@ -647,18 +644,17 @@ class _MainHomeState extends State<HostCheckPage> {
 
   Widget _buildFilterRow() {
     final l10n = AppLocalizations.of(context)!;
-    final dnsProvider = context.read<DnsProvider>();
+    final dnsProvider = context.watch<DnsProvider>();
+    final supportIPv4 = dnsProvider.dnsCheckOptions.supportIPv4;
+    final supportIPv6 = dnsProvider.dnsCheckOptions.supportIPv6;
+    final isTestStarted = dnsProvider.isTesting;
 
     var filterRow = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(l10n.filter, style: TextStyle(fontWeight: FontWeight.bold)),
-
-        SizedBox(width: 32),
-
-        Text(l10n.noLogging),
-        SizedBox(width: 4),
+        Text(l10n.filter_colon, style: TextStyle(fontWeight: FontWeight.bold)),
+        //zero log
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.filterNoLog,
           builder: (context, noLog, child) {
@@ -675,9 +671,10 @@ class _MainHomeState extends State<HostCheckPage> {
             );
           },
         ),
-        SizedBox(width: 16),
-        Text(l10n.noContentFiltering),
-        SizedBox(width: 4),
+        Text(l10n.noLogging),
+
+        SizedBox(width: 8),
+        //content filter
         Selector<DnsProvider, bool>(
           selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.noContentFilter,
           builder: (context, noContentFilter, child) {
@@ -694,6 +691,39 @@ class _MainHomeState extends State<HostCheckPage> {
             );
           },
         ),
+        Text(l10n.noContentFiltering),
+        SizedBox(width: 15),
+
+        SizedBox(height: 12, width: 2, child: VerticalDivider(width: 1, thickness: 1)),
+        SizedBox(width: 15),
+        Text(l10n.network_type_colon, style: TextStyle(fontWeight: FontWeight.bold)),
+        Checkbox(
+          value: supportIPv4,
+          onChanged: isTestStarted
+              ? null
+              : (newValue) {
+                  if (newValue == true) {
+                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv4: true));
+                  } else if (supportIPv6 == true) {
+                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv4: false));
+                  }
+                },
+        ),
+        Text("IPv4"),
+        SizedBox(width: 8),
+        Checkbox(
+          value: supportIPv6,
+          onChanged: isTestStarted
+              ? null
+              : (newValue) {
+                  if (newValue == true) {
+                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv6: true));
+                  } else if (supportIPv4 == true) {
+                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv6: false));
+                  }
+                },
+        ),
+        Text("IPv6"),
       ],
     );
 

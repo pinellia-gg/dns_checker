@@ -22,6 +22,10 @@ class DnsCheckOptions {
 
   bool noContentFilter = false;
 
+  bool supportIPv4 = true;
+
+  bool supportIPv6 = true;
+
   DnsCheckOptions();
 
   DnsCheckOptions copyWith({
@@ -34,6 +38,8 @@ class DnsCheckOptions {
     bool? testDoH,
     bool? filterNoLog,
     bool? noContentFilter,
+    bool? supportIPv4,
+    bool? supportIPv6,
   }) {
     final option = DnsCheckOptions();
     option
@@ -45,12 +51,13 @@ class DnsCheckOptions {
       ..testUdp = testUdp ?? this.testUdp
       ..testDoH = testDoH ?? this.testDoH
       ..filterNoLog = filterNoLog ?? this.filterNoLog
-      ..noContentFilter = noContentFilter ?? this.noContentFilter;
+      ..noContentFilter = noContentFilter ?? this.noContentFilter
+      ..supportIPv4 = supportIPv4 ?? this.supportIPv4
+      ..supportIPv6 = supportIPv6 ?? this.supportIPv6;
     return option;
   }
 
-  factory DnsCheckOptions.fromJson(Map<String, dynamic> json) =>
-      _$DnsCheckOptionsFromJson(json);
+  factory DnsCheckOptions.fromJson(Map<String, dynamic> json) => _$DnsCheckOptionsFromJson(json);
 
   Map<String, dynamic> toJson() => _$DnsCheckOptionsToJson(this);
 }

@@ -16,7 +16,9 @@ DnsCheckOptions _$DnsCheckOptionsFromJson(Map<String, dynamic> json) =>
       ..testUdp = json['testUdp'] as bool
       ..testDoH = json['testDoH'] as bool
       ..filterNoLog = json['filterNoLog'] as bool
-      ..noContentFilter = json['noContentFilter'] as bool;
+      ..noContentFilter = json['noContentFilter'] as bool
+      ..supportIPv4 = json['supportIPv4'] as bool
+      ..supportIPv6 = json['supportIPv6'] as bool;
 
 Map<String, dynamic> _$DnsCheckOptionsToJson(DnsCheckOptions instance) =>
     <String, dynamic>{
@@ -29,4 +31,6 @@ Map<String, dynamic> _$DnsCheckOptionsToJson(DnsCheckOptions instance) =>
       'testDoH': instance.testDoH,
       'filterNoLog': instance.filterNoLog,
       'noContentFilter': instance.noContentFilter,
+      'supportIPv4': instance.supportIPv4,
+      'supportIPv6': instance.supportIPv6,
     };

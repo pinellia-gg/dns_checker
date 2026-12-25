@@ -32,8 +32,10 @@
   "testConfiguration": "检测配置：",
   "testItems": "测试项：",
   "filter": "过滤",
-  "noLogging": "无日志：",
-  "noContentFiltering": "无内容过滤：",
+  "filter_": "过滤:",
+  "noLogging": "无日志",
+  "noLogging_colon": "无日志:",
+  "noContentFiltering": "无内容过滤",
   "contentFiltering": "内容过滤：",
   "dnsServerInformation": "DNS 服务器信息",
   "ipAddress": "IP：",
@@ -64,5 +66,7 @@
       "cur": {},
       "total": {}
     }
-  }
+  },
+  "network_type": "网络类型",
+  "network_type_colon": "网络类型:"
 }

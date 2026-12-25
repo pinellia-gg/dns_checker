@@ -32,8 +32,10 @@
   "testConfiguration": "Test configuration:",
   "testItems": "Test items:",
   "filter": "Filters",
-  "noLogging": "No logging:",
-  "noContentFiltering": "No content filtering:",
+  "filter_colon": "Filters:",
+  "noLogging": "No logging",
+  "noLogging_colon": "No logging:",
+  "noContentFiltering": "No content filtering",
   "contentFiltering": "Content filtering:",
   "dnsServerInformation": "DNS server information",
   "ipAddress": "IP:",
@@ -65,5 +67,7 @@
       "cur": {},
       "total": {}
     }
-  }
+  },
+  "network_type": "Network Type",
+  "network_type_colon": "Network Type:"
 }

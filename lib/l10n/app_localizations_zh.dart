@@ -52,10 +52,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filter => '过滤';
 
   @override
-  String get noLogging => '无日志：';
+  String get filter_colon => '过滤:';
 
   @override
-  String get noContentFiltering => '无内容过滤：';
+  String get noLogging => '无日志';
+
+  @override
+  String get noLogging_colon => '无日志:';
+
+  @override
+  String get noContentFiltering => '无内容过滤';
 
   @override
   String get contentFiltering => '内容过滤：';
@@ -117,6 +123,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String testing_num_num(Object cur, Object total) {
     return '$cur/$total 正在测试...';
   }
+
+  @override
+  String get network_type => '网络类型';
+
+  @override
+  String get network_type_colon => '网络类型:';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -167,10 +179,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get filter => '过滤';
 
   @override
-  String get noLogging => '无日志：';
+  String get noLogging => '无日志';
 
   @override
-  String get noContentFiltering => '无内容过滤：';
+  String get noLogging_colon => '无日志:';
+
+  @override
+  String get noContentFiltering => '无内容过滤';
 
   @override
   String get contentFiltering => '内容过滤：';
@@ -229,4 +244,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String testing_num_num(Object cur, Object total) {
     return '$cur/$total 正在测试...';
   }
+
+  @override
+  String get network_type => '网络类型';
+
+  @override
+  String get network_type_colon => '网络类型:';
 }

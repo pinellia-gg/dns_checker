@@ -50,6 +50,7 @@ class DnsProvider extends ChangeNotifier {
   var _totalTestSize = 0;
 
   int get totalTestSize => _totalTestSize;
+
   //for test progress
   final _testedVoSet = <DnsResolverVo>{};
 
@@ -215,7 +216,6 @@ class DnsProvider extends ChangeNotifier {
       }
     }
 
-
     await Future.wait(List.generate(workerCount, (_) => worker()));
   }
 
@@ -295,7 +295,6 @@ class DnsProvider extends ChangeNotifier {
   }
 
   Future<void> _executeTestTask(_TestTask task) async {
-
     _testedVoSet.add(task.resolverVo);
 
     final result = await _dnsRep.testDns(
@@ -407,26 +406,10 @@ class DnsProvider extends ChangeNotifier {
   void _updateFilterResult() {
     final list = <DnsResolverVo>{};
     for (final resolverVo in _dnsResolverVos) {
+      if (!_isServerSatisfyFilter(resolverVo)) continue;
+
       if (_onlyShowAvailable) {
-        final tcpAva = resolverVo.result.tcpTestResult.count > 0 && resolverVo.result.tcpTestResult.lostRate() < 1.0;
-        final udpAva = resolverVo.result.udpTestResult.count > 0 && resolverVo.result.udpTestResult.lostRate() < 1.0;
-        final dohAva = resolverVo.result.dohTestResult.count > 0 && resolverVo.result.dohTestResult.lostRate() < 1.0;
-
-        if (!tcpAva && !udpAva && !dohAva) continue;
-      }
-
-      if (_dnsCheckOptions.filterNoLog == true &&
-          resolverVo.resolver.dnsServers.any((it) {
-            return it.noLog == false;
-          })) {
-        continue;
-      }
-
-      if (_dnsCheckOptions.noContentFilter == true &&
-          resolverVo.resolver.dnsServers.any((it) {
-            return it.noFilter == false;
-          })) {
-        continue;
+        if (!_isServerAvailable(resolverVo)) continue;
       }
 
       list.add(resolverVo);
@@ -437,6 +420,48 @@ class DnsProvider extends ChangeNotifier {
     filteredResolverVos.forIndex((index, vo) {
       vo.index = index + 1;
     });
+  }
+
+  bool _isServerAvailable(DnsResolverVo vo) {
+    final tcpAva = vo.result.tcpTestResult.count > 0 && vo.result.tcpTestResult.lostRate() < 1.0;
+    final udpAva = vo.result.udpTestResult.count > 0 && vo.result.udpTestResult.lostRate() < 1.0;
+    final dohAva = vo.result.dohTestResult.count > 0 && vo.result.dohTestResult.lostRate() < 1.0;
+
+    final ava;
+    if (!tcpAva && !udpAva && !dohAva) {
+      ava = false;
+    } else {
+      ava = true;
+    }
+
+    return ava;
+  }
+
+  bool _isServerSatisfyFilter(DnsResolverVo vo) {
+    var match = true;
+
+    if (_dnsCheckOptions.filterNoLog && vo.resolver.dnsServers.any((d) => d.noLog == false)) {
+      match = false;
+      return match;
+    }
+
+    if (_dnsCheckOptions.noContentFilter && vo.resolver.dnsServers.any((d) => d.noFilter == false)) {
+      match = false;
+      return match;
+    }
+
+    if (!_dnsCheckOptions.supportIPv4 && vo.resolver.dnsServers.any((d) => d.isIpv4 == true)) {
+      match = false;
+      return match;
+    }
+
+    if (!_dnsCheckOptions.supportIPv6 && vo.resolver.dnsServers.any((d) => d.isIpv4 == false)) {
+      match = false;
+
+      return match;
+    }
+
+    return match;
   }
 
   void updateSelected(DnsResolverVo vo, bool selected) {
@@ -474,18 +499,11 @@ class DnsProvider extends ChangeNotifier {
     bool needResetSelect = false;
     needResetSelect =
         (_dnsCheckOptions.filterNoLog != options.filterNoLog) ||
-        (_dnsCheckOptions.noContentFilter != options.noContentFilter);
+        (_dnsCheckOptions.noContentFilter != options.noContentFilter) ||
+        (_dnsCheckOptions.supportIPv4 != options.supportIPv4) ||
+        (_dnsCheckOptions.supportIPv6 != options.supportIPv6);
 
-    _dnsCheckOptions
-      ..domain = options.domain
-      ..timeoutMs = options.timeoutMs
-      ..threadCount = options.threadCount
-      ..testCount = options.testCount
-      ..testTcp = options.testTcp
-      ..testUdp = options.testUdp
-      ..testDoH = options.testDoH
-      ..filterNoLog = options.filterNoLog
-      ..noContentFilter = options.noContentFilter;
+    _dnsCheckOptions = options;
 
     ConfigManager().updateDnsCheckOptions(_dnsCheckOptions);
 
@@ -510,13 +528,7 @@ class DnsProvider extends ChangeNotifier {
   bool _haveAnySelectMatchedServer() {
     for (var vo in _dnsResolverVos) {
       var matched = true;
-      if (_dnsCheckOptions.filterNoLog) {
-        matched &= !vo.resolver.dnsServers.any((server) => server.noLog == false);
-      }
-
-      if (_dnsCheckOptions.noContentFilter) {
-        matched &= !vo.resolver.dnsServers.any((server) => server.noFilter == false);
-      }
+      if (!_isServerSatisfyFilter(vo)) continue;
 
       if (matched && vo.isSelected) {
         return true;
@@ -527,20 +539,18 @@ class DnsProvider extends ChangeNotifier {
   }
 
   void _selectAllMatchedServers() {
+    var count = 0;
     for (var vo in _dnsResolverVos) {
       var matched = true;
-      if (_dnsCheckOptions.filterNoLog) {
-        matched &= !vo.resolver.dnsServers.any((server) => server.noLog == false);
-      }
-
-      if (_dnsCheckOptions.noContentFilter) {
-        matched &= !vo.resolver.dnsServers.any((server) => server.noFilter == false);
-      }
+      if (!_isServerSatisfyFilter(vo)) continue;
 
       if (matched) {
         vo.isSelected = true;
+        count++;
       }
     }
+
+    Logger.dLog("DNSProvider", "选择数量：$count");
   }
 
   void changeOnlyShowAvailable(bool newValue) {

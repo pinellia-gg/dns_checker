@@ -52,10 +52,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filter => 'Filters';
 
   @override
-  String get noLogging => 'No logging:';
+  String get filter_colon => 'Filters:';
 
   @override
-  String get noContentFiltering => 'No content filtering:';
+  String get noLogging => 'No logging';
+
+  @override
+  String get noLogging_colon => 'No logging:';
+
+  @override
+  String get noContentFiltering => 'No content filtering';
 
   @override
   String get contentFiltering => 'Content filtering:';
@@ -118,4 +124,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String testing_num_num(Object cur, Object total) {
     return '$cur/$total Testing...';
   }
+
+  @override
+  String get network_type => 'Network Type';
+
+  @override
+  String get network_type_colon => 'Network Type:';
 }

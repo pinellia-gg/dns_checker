@@ -177,16 +177,28 @@ abstract class AppLocalizations {
   /// **'Filters'**
   String get filter;
 
+  /// No description provided for @filter_colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters:'**
+  String get filter_colon;
+
   /// No description provided for @noLogging.
   ///
   /// In en, this message translates to:
-  /// **'No logging:'**
+  /// **'No logging'**
   String get noLogging;
+
+  /// No description provided for @noLogging_colon.
+  ///
+  /// In en, this message translates to:
+  /// **'No logging:'**
+  String get noLogging_colon;
 
   /// No description provided for @noContentFiltering.
   ///
   /// In en, this message translates to:
-  /// **'No content filtering:'**
+  /// **'No content filtering'**
   String get noContentFiltering;
 
   /// No description provided for @contentFiltering.
@@ -302,6 +314,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cur}/{total} Testing...'**
   String testing_num_num(Object cur, Object total);
+
+  /// No description provided for @network_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Type'**
+  String get network_type;
+
+  /// No description provided for @network_type_colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Type:'**
+  String get network_type_colon;
 }
 
 class _AppLocalizationsDelegate
