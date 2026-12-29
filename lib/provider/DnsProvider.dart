@@ -212,7 +212,7 @@ class DnsProvider extends ChangeNotifier {
     _testedVoSet.clear();
 
     var nextTaskIndex = 0;
-    final workerCount = _dnsCheckOptions.testCount.clamp(1, testTasks.length);
+    final workerCount = _dnsCheckOptions.threadCount.clamp(1, testTasks.length);
 
     Future<void> worker() async {
       while (!_requestStop && nextTaskIndex < testTasks.length) {
@@ -258,7 +258,7 @@ class DnsProvider extends ChangeNotifier {
     if (testTasks.isEmpty) return;
 
     var nextTaskIndex = 0;
-    final workerCount = _dnsCheckOptions.testCount.clamp(1, testTasks.length);
+    final workerCount = _dnsCheckOptions.threadCount.clamp(1, testTasks.length);
 
     Future<void> worker() async {
       while (!_requestStop && nextTaskIndex < testTasks.length) {
@@ -288,7 +288,7 @@ class DnsProvider extends ChangeNotifier {
     if (testTasks.isEmpty) return;
 
     var nextTaskIndex = 0;
-    final workerCount = _dnsCheckOptions.testCount.clamp(1, testTasks.length);
+    final workerCount = _dnsCheckOptions.threadCount.clamp(1, testTasks.length);
 
     Future<void> worker() async {
       while (!_requestStop && nextTaskIndex < testTasks.length) {
