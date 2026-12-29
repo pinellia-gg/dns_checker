@@ -49,3 +49,5 @@ config.json
 data/
 .run/
 scripts/
+# Widget Preview related
+.widget_preview/
