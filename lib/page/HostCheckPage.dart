@@ -30,10 +30,6 @@ class _MainHomeState extends State<HostCheckPage> {
   //超时时间
   final TextEditingController _timeoutEditCtrl = TextEditingController();
 
-  var _isTestStarted = false;
-
-  var _onlyShowAvailable = false;
-
   var _isSearching = false;
 
   @override
@@ -66,8 +62,7 @@ class _MainHomeState extends State<HostCheckPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dnsProvider = context.watch<DnsProvider>();
-    _isTestStarted = dnsProvider.isTesting;
+    debugPrint('HostCheckPage build');
 
     return Scaffold(appBar: null, body: _buildBody());
   }
@@ -107,11 +102,8 @@ class _MainHomeState extends State<HostCheckPage> {
   }
 
   Widget _buildFuncBtnRow() {
-    final dnsProvider = context.watch<DnsProvider>();
+    final dnsProv = context.read<DnsProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final isTesting = context.select<DnsProvider, bool>((provider) => provider.isTesting);
-    final totalTestServerSize = context.select<DnsProvider, int>((dnsProvider) => dnsProvider.totalTestSize);
-    final testedSize = context.select<DnsProvider, int>((dnsProvider) => dnsProvider.testVoSize);
 
     return Row(
       children: [
@@ -121,22 +113,27 @@ class _MainHomeState extends State<HostCheckPage> {
             return ElevatedButton(
               onPressed: () {
                 if (!isTesting) {
-                  dnsProvider.startTest();
+                  dnsProv.startTest();
                 } else {
-                  dnsProvider.stopTest();
+                  dnsProv.stopTest();
                 }
               },
-              child: Consumer<DnsProvider>(
-                builder: (context, dnsProvider, child) {
-                  return Text(dnsProvider.isTesting ? l10n.stopTesting : l10n.startTesting);
-                },
-              ),
+              child: Text(isTesting ? l10n.stopTesting : l10n.startTesting),
             );
           },
         ),
         SizedBox(width: 10),
 
-        Text(isTesting ? l10n.testing_num_num(testedSize, totalTestServerSize) : ""),
+        Selector<DnsProvider, ({bool isTesting, int testedSize, int totalTestServerSize})>(
+          builder: (context, state, child) {
+            return Text(state.isTesting ? l10n.testing_num_num(state.testedSize, state.totalTestServerSize) : "");
+          },
+          selector: (context, dnsProvider) => (
+            isTesting: dnsProvider.isTesting,
+            testedSize: dnsProvider.testVoSize,
+            totalTestServerSize: dnsProvider.totalTestSize,
+          ),
+        ),
       ],
     );
   }
@@ -202,13 +199,18 @@ class _MainHomeState extends State<HostCheckPage> {
               ),
 
               const Spacer(flex: 1),
-              Checkbox(
-                value: _onlyShowAvailable,
-                onChanged: (newValue) {
-                  _onlyShowAvailable = newValue ?? false;
-                  dnsProvider.changeOnlyShowAvailable(_onlyShowAvailable);
+              Selector<DnsProvider, bool>(
+                builder: (context, onlyShowAvailable, child) {
+                  return Checkbox(
+                    value: onlyShowAvailable,
+                    onChanged: (newValue) {
+                      dnsProvider.changeOnlyShowAvailable(newValue ?? false);
+                    },
+                  );
                 },
+                selector: (context, provider) => provider.onlyShowAvailable,
               ),
+
               Text(l10n.only_show_available),
               const SizedBox(width: 5),
               const SizedBox(width: 5, height: 15, child: VerticalDivider(width: 1, thickness: 1)),
@@ -239,33 +241,40 @@ class _MainHomeState extends State<HostCheckPage> {
   }
 
   Widget _buildDnsTableV2() {
-    final dnsProvider = context.watch<DnsProvider>();
-    final dnsResolverVos = dnsProvider.filteredResolverVos;
     final l10n = AppLocalizations.of(context)!;
 
-    final table = DataTable(
-      columns: <DataColumn>[
-        // DataColumn(label: Text("")),
-        DataColumn(
-          label: Text("No.", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        DataColumn(
-          label: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        DataColumn(
-          label: Text("TCP", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        DataColumn(
-          label: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        DataColumn(
-          label: Text("DoH", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        DataColumn(
-          label: Text(l10n.operation, style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-      ],
-      rows: <DataRow>[for (DnsResolverVo vo in dnsResolverVos) _buildDnsRow(vo)],
+    final table = Selector<DnsProvider, int>(
+      builder: (context, tableVersion, child) {
+        debugPrint('Dns Table build');
+
+        final vos = context.read<DnsProvider>().filteredResolverVos;
+
+        return DataTable(
+          columns: <DataColumn>[
+            // DataColumn(label: Text("")),
+            DataColumn(
+              label: Text("No.", style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            DataColumn(
+              label: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            DataColumn(
+              label: Text("TCP", style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            DataColumn(
+              label: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            DataColumn(
+              label: Text("DoH", style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            DataColumn(
+              label: Text(l10n.operation, style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+          rows: <DataRow>[for (DnsResolverVo vo in vos) _buildDnsRow(vo)],
+        );
+      },
+      selector: (context, dnsProvider) => dnsProvider.tableVersion,
     );
 
     final scs = SingleChildScrollView(child: table);
@@ -369,136 +378,142 @@ class _MainHomeState extends State<HostCheckPage> {
 
   Widget _buildConfigRow() {
     final l10n = AppLocalizations.of(context)!;
-    var configRow = Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(l10n.testDomain),
-        SizedBox(width: 16),
-        SizedBox(
-          width: 200,
-          child: TextField(
-            controller: _domainEditCtrl,
-            maxLength: 50,
-            maxLines: 1,
-            enabled: !_isTestStarted,
-            textAlign: TextAlign.center,
-            decoration: InputDecoration(
-              border: ShapedInputBorder(
-                shape: const RoundedRectangleBorder(
-                  side: BorderSide(),
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+
+    final configRow = Selector<DnsProvider, bool>(
+      builder: (context, isTesting, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(l10n.testDomain),
+            SizedBox(width: 16),
+            SizedBox(
+              width: 200,
+              child: TextField(
+                controller: _domainEditCtrl,
+                maxLength: 50,
+                maxLines: 1,
+                enabled: !isTesting,
+                textAlign: TextAlign.center,
+                decoration: InputDecoration(
+                  border: ShapedInputBorder(
+                    shape: const RoundedRectangleBorder(
+                      side: BorderSide(),
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
+                  ),
+                  hint: Text(
+                    "www.google.com",
+                    style: TextStyle(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+                  // Adjust padding
+                  counterText: "",
                 ),
               ),
-              hint: Text(
-                "www.google.com",
-                style: TextStyle(color: Colors.grey),
-                textAlign: TextAlign.center,
-              ),
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
-              // Adjust padding
-              counterText: "",
             ),
-          ),
-        ),
 
-        SizedBox(width: 32),
-        Text(l10n.perProtocolTimeout),
-        SizedBox(width: 16),
-        SizedBox(
-          width: 100,
-          child: TextField(
-            controller: _timeoutEditCtrl,
-            maxLength: 6,
-            maxLines: 1,
-            enabled: !_isTestStarted,
-            textAlign: TextAlign.center,
-            decoration: InputDecoration(
-              border: ShapedInputBorder(
-                shape: const RoundedRectangleBorder(
-                  side: BorderSide(),
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+            SizedBox(width: 32),
+            Text(l10n.perProtocolTimeout),
+            SizedBox(width: 16),
+            SizedBox(
+              width: 100,
+              child: TextField(
+                controller: _timeoutEditCtrl,
+                maxLength: 6,
+                maxLines: 1,
+                enabled: !isTesting,
+                textAlign: TextAlign.center,
+                decoration: InputDecoration(
+                  border: ShapedInputBorder(
+                    shape: const RoundedRectangleBorder(
+                      side: BorderSide(),
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
+                  ),
+                  hint: Text(
+                    "3000",
+                    style: TextStyle(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+                  // Adjust padding
+                  counterText: "",
                 ),
               ),
-              hint: Text(
-                "3000",
-                style: TextStyle(color: Colors.grey),
-                textAlign: TextAlign.center,
-              ),
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
-              // Adjust padding
-              counterText: "",
             ),
-          ),
-        ),
 
-        SizedBox(width: 20),
+            SizedBox(width: 20),
 
-        Text(l10n.testThreadCount),
-        SizedBox(width: 8),
-        SizedBox(
-          width: 50,
-          child: TextField(
-            controller: _threadCountCtrl,
-            maxLength: 2,
-            maxLines: 1,
-            enabled: !_isTestStarted,
-            textAlign: TextAlign.center,
-            decoration: InputDecoration(
-              border: ShapedInputBorder(
-                shape: const RoundedRectangleBorder(
-                  side: BorderSide(),
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+            Text(l10n.testThreadCount),
+            SizedBox(width: 8),
+            SizedBox(
+              width: 50,
+              child: TextField(
+                controller: _threadCountCtrl,
+                maxLength: 2,
+                maxLines: 1,
+                enabled: !isTesting,
+                textAlign: TextAlign.center,
+                decoration: InputDecoration(
+                  border: ShapedInputBorder(
+                    shape: const RoundedRectangleBorder(
+                      side: BorderSide(),
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
+                  ),
+                  hint: Text(
+                    "3",
+                    style: TextStyle(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+                  // Adjust padding
+                  counterText: "",
                 ),
               ),
-              hint: Text(
-                "3",
-                style: TextStyle(color: Colors.grey),
-                textAlign: TextAlign.center,
-              ),
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
-              // Adjust padding
-              counterText: "",
             ),
-          ),
-        ),
 
-        SizedBox(width: 30),
+            SizedBox(width: 30),
 
-        Text(l10n.checkCount),
-        SizedBox(width: 8),
-        SizedBox(
-          width: 50,
-          child: TextField(
-            controller: _checkCountCtrl,
-            maxLength: 2,
-            maxLines: 1,
-            enabled: !_isTestStarted,
-            textAlign: TextAlign.center,
-            decoration: InputDecoration(
-              border: ShapedInputBorder(
-                shape: const RoundedRectangleBorder(
-                  side: BorderSide(),
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+            Text(l10n.checkCount),
+            SizedBox(width: 8),
+            SizedBox(
+              width: 50,
+              child: TextField(
+                controller: _checkCountCtrl,
+                maxLength: 2,
+                maxLines: 1,
+                enabled: !isTesting,
+                textAlign: TextAlign.center,
+                decoration: InputDecoration(
+                  border: ShapedInputBorder(
+                    shape: const RoundedRectangleBorder(
+                      side: BorderSide(),
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
+                  ),
+                  hint: Text(
+                    "3",
+                    style: TextStyle(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+                  // Adjust padding
+                  counterText: "",
                 ),
               ),
-              hint: Text(
-                "3",
-                style: TextStyle(color: Colors.grey),
-                textAlign: TextAlign.center,
-              ),
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
-              // Adjust padding
-              counterText: "",
             ),
-          ),
-        ),
-        SizedBox(width: 20),
-      ],
+            SizedBox(width: 20),
+          ],
+        );
+      },
+      selector: (context, dnsProvider) => dnsProvider.isTesting,
     );
 
     return Container(
@@ -513,21 +528,7 @@ class _MainHomeState extends State<HostCheckPage> {
               thickness: 1, // 线宽
               color: Colors.grey,
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                configRow,
-                // SizedBox(height: 16),
-                // domainRow
-              ],
-            ),
-
-            /*          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(width: 16),
-            ],
-          ),*/
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [configRow]),
           ],
         ),
       ),
@@ -543,18 +544,18 @@ class _MainHomeState extends State<HostCheckPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(l10n.testItems, style: TextStyle(fontWeight: FontWeight.bold)),
-        Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testTcp,
-          builder: (context, testTcp, child) {
+        Selector<DnsProvider, ({bool isTestStarted, bool testTcp})>(
+          selector: (context, dnsProvider) =>
+              (isTestStarted: dnsProvider.isTesting, testTcp: dnsProvider.dnsCheckOptions.testTcp),
+          builder: (context, state, child) {
+            debugPrint('TCP Checkbox build');
+
             return Checkbox(
-              value: testTcp,
-              onChanged: _isTestStarted
+              value: state.testTcp,
+              onChanged: state.isTestStarted
                   ? null
                   : (it) {
-                      // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(testTcp: it == true),
-                      );
+                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testTcp: it == true));
                     },
             );
           },
@@ -564,18 +565,18 @@ class _MainHomeState extends State<HostCheckPage> {
         SizedBox(width: 12),
 
         SizedBox(width: 4),
-        Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testUdp,
-          builder: (context, testUdp, child) {
+        Selector<DnsProvider, ({bool isTestStarted, bool testUdp})>(
+          selector: (context, dnsProvider) =>
+              (isTestStarted: dnsProvider.isTesting, testUdp: dnsProvider.dnsCheckOptions.testUdp),
+          builder: (context, state, child) {
+            debugPrint('UDP Checkbox build');
+
             return Checkbox(
-              value: testUdp,
-              onChanged: _isTestStarted
+              value: state.testUdp,
+              onChanged: state.isTestStarted
                   ? null
                   : (it) {
-                      // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(testUdp: it == true),
-                      );
+                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testUdp: it == true));
                     },
             );
           },
@@ -585,12 +586,15 @@ class _MainHomeState extends State<HostCheckPage> {
         SizedBox(width: 12),
 
         SizedBox(width: 4),
-        Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.testDoH,
-          builder: (context, testDoH, child) {
+        Selector<DnsProvider, ({bool isTestStarted, bool testDoH})>(
+          selector: (context, dnsProvider) =>
+              (isTestStarted: dnsProvider.isTesting, testDoH: dnsProvider.dnsCheckOptions.testDoH),
+          builder: (context, state, child) {
+            debugPrint('DOH Checkbox build');
+
             return Checkbox(
-              value: testDoH,
-              onChanged: _isTestStarted
+              value: state.testDoH,
+              onChanged: state.isTestStarted
                   ? null
                   : (it) {
                       dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testDoH: it == true));
@@ -611,10 +615,7 @@ class _MainHomeState extends State<HostCheckPage> {
 
   Widget _buildFilterRow() {
     final l10n = AppLocalizations.of(context)!;
-    final dnsProvider = context.watch<DnsProvider>();
-    final supportIPv4 = dnsProvider.dnsCheckOptions.supportIPv4;
-    final supportIPv6 = dnsProvider.dnsCheckOptions.supportIPv6;
-    final isTestStarted = dnsProvider.isTesting;
+    final dnsProvider = context.read<DnsProvider>();
 
     var filterRow = Row(
       mainAxisSize: MainAxisSize.min,
@@ -622,18 +623,16 @@ class _MainHomeState extends State<HostCheckPage> {
       children: [
         Text(l10n.filter_colon, style: TextStyle(fontWeight: FontWeight.bold)),
         //zero log
-        Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.filterNoLog,
-          builder: (context, noLog, child) {
+        Selector<DnsProvider, ({bool isTestStarted, bool filterNoLog})>(
+          selector: (context, dnsProvider) =>
+              (isTestStarted: dnsProvider.isTesting, filterNoLog: dnsProvider.dnsCheckOptions.filterNoLog),
+          builder: (context, state, child) {
             return Checkbox(
-              value: noLog,
-              onChanged: _isTestStarted
+              value: state.filterNoLog,
+              onChanged: state.isTestStarted
                   ? null
                   : (it) {
-                      // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(filterNoLog: it == true),
-                      );
+                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(filterNoLog: it == true));
                     },
             );
           },
@@ -642,18 +641,16 @@ class _MainHomeState extends State<HostCheckPage> {
 
         SizedBox(width: 8),
         //content filter
-        Selector<DnsProvider, bool>(
-          selector: (context, dnsProvider) => dnsProvider.dnsCheckOptions.noContentFilter,
-          builder: (context, noContentFilter, child) {
+        Selector<DnsProvider, ({bool isTestStarted, bool noContentFilter})>(
+          selector: (context, dnsProvider) =>
+              (isTestStarted: dnsProvider.isTesting, noContentFilter: dnsProvider.dnsCheckOptions.noContentFilter),
+          builder: (context, state, child) {
             return Checkbox(
-              value: noContentFilter,
-              onChanged: _isTestStarted
+              value: state.noContentFilter,
+              onChanged: state.isTestStarted
                   ? null
                   : (it) {
-                      // dnsProvider.updateConfig(testUdp: it == true);
-                      context.read<DnsProvider>().updateTestOptions(
-                        dnsProvider.dnsCheckOptions.copyWith(noContentFilter: it == true),
-                      );
+                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(noContentFilter: it == true));
                     },
             );
           },
@@ -664,31 +661,50 @@ class _MainHomeState extends State<HostCheckPage> {
         SizedBox(height: 12, width: 2, child: VerticalDivider(width: 1, thickness: 1)),
         SizedBox(width: 15),
         Text(l10n.network_type_colon, style: TextStyle(fontWeight: FontWeight.bold)),
-        Checkbox(
-          value: supportIPv4,
-          onChanged: isTestStarted
-              ? null
-              : (newValue) {
-                  if (newValue == true) {
-                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv4: true));
-                  } else if (supportIPv6 == true) {
-                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv4: false));
-                  }
-                },
+        Selector<DnsProvider, ({bool isTestStarted, bool supportIPv4, bool supportIPv6})>(
+          builder: (context, state, child) {
+            return Checkbox(
+              value: state.supportIPv4,
+              onChanged: state.isTestStarted
+                  ? null
+                  : (newValue) {
+                      if (newValue == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv4: true));
+                      } else if (state.supportIPv6 == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv4: false));
+                      }
+                    },
+            );
+          },
+          selector: (context, dnsProvider) => (
+            isTestStarted: dnsProvider.isTesting,
+            supportIPv4: dnsProvider.dnsCheckOptions.supportIPv4,
+            supportIPv6: dnsProvider.dnsCheckOptions.supportIPv6,
+          ),
         ),
         Text("IPv4"),
         SizedBox(width: 8),
-        Checkbox(
-          value: supportIPv6,
-          onChanged: isTestStarted
-              ? null
-              : (newValue) {
-                  if (newValue == true) {
-                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv6: true));
-                  } else if (supportIPv4 == true) {
-                    dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv6: false));
-                  }
-                },
+
+        Selector<DnsProvider, ({bool isTestStarted, bool supportIPv4, bool supportIPv6})>(
+          builder: (context, state, child) {
+            return Checkbox(
+              value: state.supportIPv6,
+              onChanged: state.isTestStarted
+                  ? null
+                  : (newValue) {
+                      if (newValue == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv6: true));
+                      } else if (state.supportIPv4 == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(supportIPv6: false));
+                      }
+                    },
+            );
+          },
+          selector: (context, dnsProvider) => (
+            isTestStarted: dnsProvider.isTesting,
+            supportIPv4: dnsProvider.dnsCheckOptions.supportIPv4,
+            supportIPv6: dnsProvider.dnsCheckOptions.supportIPv6,
+          ),
         ),
         Text("IPv6"),
       ],

@@ -47,6 +47,8 @@ class DnsProvider extends ChangeNotifier {
 
   var _onlyShowAvailable = false;
 
+  bool get onlyShowAvailable => _onlyShowAvailable;
+
   var _totalTestSize = 0;
 
   int get totalTestSize => _totalTestSize;
@@ -57,6 +59,10 @@ class DnsProvider extends ChangeNotifier {
   int get testVoSize => _testedVoSet.length;
 
   String _searchKey = "";
+
+  var _tableVersion = 0;
+
+  int get tableVersion => _tableVersion;
 
   DnsProvider() {
     _loadSavedConfig();
@@ -77,7 +83,7 @@ class DnsProvider extends ChangeNotifier {
 
     _clearOldData();
     _updateFilterResult();
-    notifyListeners();
+    _notifyDataTableChanged();
 
     _requestStop = false;
 
@@ -112,6 +118,7 @@ class DnsProvider extends ChangeNotifier {
     _notifyTestStarted();
 
     _clearRecordForVo(vo);
+    _notifyDataTableChanged();
 
     _requestStop = false;
 
@@ -214,7 +221,7 @@ class DnsProvider extends ChangeNotifier {
         final task = testTasks[nextTaskIndex++];
         await _executeTestTask(task);
         _updateFilterResult();
-        notifyListeners();
+        _notifyDataTableChanged();
       }
     }
 
@@ -259,7 +266,7 @@ class DnsProvider extends ChangeNotifier {
         // 取到同一个任务。
         final task = testTasks[nextTaskIndex++];
         await _executeTestTask(task);
-        notifyListeners();
+        _notifyDataTableChanged();
       }
     }
 
@@ -289,7 +296,7 @@ class DnsProvider extends ChangeNotifier {
         // 取到同一个任务。
         final task = testTasks[nextTaskIndex++];
         await _executeTestTask(task);
-        notifyListeners();
+        _notifyDataTableChanged();
       }
     }
 
@@ -402,7 +409,7 @@ class DnsProvider extends ChangeNotifier {
     );
 
     _updateFilterResult();
-    notifyListeners();
+    _notifyDataTableChanged();
   }
 
   void _updateFilterResult() {
@@ -419,8 +426,7 @@ class DnsProvider extends ChangeNotifier {
       list.add(resolverVo);
     }
 
-    filteredResolverVos.clear();
-    filteredResolverVos.addAll(list);
+    filteredResolverVos = List.unmodifiable(list);
     filteredResolverVos.forIndex((index, vo) {
       vo.index = index + 1;
     });
@@ -469,8 +475,11 @@ class DnsProvider extends ChangeNotifier {
   }
 
   void updateSelected(DnsResolverVo vo, bool selected) {
-    filteredResolverVos[vo.index - 1].isSelected = selected;
-    notifyListeners();
+    if (vo.isSelected == selected) return;
+
+    vo.isSelected = selected;
+
+    _notifyDataTableChanged();
   }
 
   void _notifyTestStarted() {
@@ -483,25 +492,10 @@ class DnsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /*  void updateFilter({bool? filterNoLog, bool? noContentFilter}) {
-    _filterNoLog = filterNoLog ?? _filterNoLog;
-    _noContentFilter = noContentFilter ?? _noContentFilter;
-
-    _updateFilterResult();
-    notifyListeners();
-  }*/
-
-  /*  void updateTestItem({bool? testTcp, bool? testUdp, bool? testDoH}) {
-    _testTcp = testTcp ?? _testTcp;
-    _testUdp = testUdp ?? _testUdp;
-    _testDoH = testDoH ?? _testDoH;
-
-    notifyListeners();
-  }*/
 
   void updateTestOptions(DnsCheckOptions options) {
-    bool needResetSelect = false;
-    needResetSelect =
+    bool filterChanged = false;
+    filterChanged =
         (_dnsCheckOptions.filterNoLog != options.filterNoLog) ||
         (_dnsCheckOptions.noContentFilter != options.noContentFilter) ||
         (_dnsCheckOptions.supportIPv4 != options.supportIPv4) ||
@@ -511,10 +505,13 @@ class DnsProvider extends ChangeNotifier {
 
     ConfigManager().updateDnsCheckOptions(_dnsCheckOptions);
 
-    if (needResetSelect) _resetSelect();
-
-    _updateFilterResult();
-    notifyListeners();
+    if (filterChanged) {
+      _resetSelect();
+      _updateFilterResult();
+      _notifyDataTableChanged();
+    } else {
+      notifyListeners();
+    }
   }
 
   void _resetSelect() {
@@ -562,7 +559,7 @@ class DnsProvider extends ChangeNotifier {
     _onlyShowAvailable = newValue;
 
     _updateFilterResult();
-    notifyListeners();
+    _notifyDataTableChanged();
   }
 
   void stopTest() {
@@ -577,6 +574,11 @@ class DnsProvider extends ChangeNotifier {
   void updateSearchKey(String newKey) {
     _searchKey = newKey;
     _updateFilterResult();
+    _notifyDataTableChanged();
+  }
+
+  void _notifyDataTableChanged() {
+    _tableVersion++;
     notifyListeners();
   }
 
