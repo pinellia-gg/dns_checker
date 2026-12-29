@@ -226,8 +226,11 @@ class _MainHomeState extends State<HostCheckPage> {
         ),
 
         SizedBox(height: 5),
+        // Expanded(child: _buildDnsTableV2()),
 
-        Expanded(child: _buildDnsTableV2()),
+        _buildDnsTableHeader(),
+
+        Expanded(child: _buildDnsTable()),
       ],
     );
   }
@@ -240,104 +243,147 @@ class _MainHomeState extends State<HostCheckPage> {
     _timeoutEditCtrl.text = "${dnsProvider.dnsCheckOptions.timeoutMs}";
   }
 
-  Widget _buildDnsTableV2() {
-    final l10n = AppLocalizations.of(context)!;
-
-    final table = Selector<DnsProvider, int>(
-      builder: (context, tableVersion, child) {
+  Widget _buildDnsTable() {
+    return Selector<DnsProvider, ({int tableVersion, bool isTesting})>(
+      builder: (context, state, child) {
         debugPrint('Dns Table build');
-
         final vos = context.read<DnsProvider>().filteredResolverVos;
 
-        return DataTable(
-          columns: <DataColumn>[
-            // DataColumn(label: Text("")),
-            DataColumn(
-              label: Text("No.", style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            DataColumn(
-              label: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            DataColumn(
-              label: Text("TCP", style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            DataColumn(
-              label: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            DataColumn(
-              label: Text("DoH", style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            DataColumn(
-              label: Text(l10n.operation, style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-          rows: <DataRow>[for (DnsResolverVo vo in vos) _buildDnsRow(vo)],
+        return ListView.builder(
+          itemBuilder: (context, index) {
+            final vo = vos[index];
+            return _buildDnsRow(vo, state.isTesting);
+          },
+          itemCount: vos.length,
+          itemExtent: 56,
         );
       },
-      selector: (context, dnsProvider) => dnsProvider.tableVersion,
+      selector: (context, dnsProvider) => (tableVersion: dnsProvider.tableVersion, isTesting: dnsProvider.isTesting),
     );
-
-    final scs = SingleChildScrollView(child: table);
-
-    return scs;
   }
 
-  DataRow _buildDnsRow(DnsResolverVo vo) {
+  Widget _buildDnsTableHeader() {
     final l10n = AppLocalizations.of(context)!;
 
-    return DataRow(
-      cells: <DataCell>[
-        DataCell(Text("${vo.index}")),
-        DataCell(
-          GestureDetector(
+    return Row(
+      children: [
+        SizedBox(width: 38),
+        SizedBox(
+          width: 50,
+          child: Selector<DnsProvider, ({bool? allSelectState, bool isTesting})>(
+            builder: (context, state, child) {
+              return Checkbox(
+                tristate: true,
+                value: state.allSelectState,
+                onChanged: state.isTesting
+                    ? null
+                    : (newValue) {
+                        context.read<DnsProvider>().updateAllSelected(state.allSelectState != true);
+                      },
+              );
+            },
+            selector: (context, dnsProvider) =>
+                (allSelectState: dnsProvider.allSelectState, isTesting: dnsProvider.isTesting),
+          ),
+        ),
+
+        SizedBox(
+          width: 56,
+          child: Text("No.", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        Expanded(
+          flex: 3,
+          child: Text(l10n.name, style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text("TCP", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text("UDP", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text("DoH", style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        SizedBox(
+          width: 56,
+          child: Text(l10n.operation, style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        SizedBox(width: 38),
+      ],
+    );
+  }
+
+  Widget _buildDnsRow(DnsResolverVo vo, bool isTesting) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Row(
+      children: [
+        SizedBox(width: 38),
+        SizedBox(
+          width: 50,
+          child: Checkbox(
+            value: vo.isSelected,
+            onChanged: isTesting
+                ? null
+                : (newValue) {
+                    context.read<DnsProvider>().updateSelected(vo, newValue ?? false);
+                  },
+          ),
+        ),
+
+        SizedBox(width: 56, child: Text("${vo.index}")),
+        Expanded(
+          flex: 3,
+          child: GestureDetector(
             onTap: () {
               _showServerInfoDialog(vo);
             },
             child: Text(vo.resolver.name),
           ),
         ),
-        DataCell(
-          _buildLatencyResult(
+        Expanded(
+          flex: 2,
+          child: _buildLatencyResult(
             min: vo.result.tcpTestResult.min,
             max: vo.result.tcpTestResult.max,
             average: vo.result.tcpTestResult.average,
             lostRate: vo.result.tcpTestResult.packageLostRate,
           ),
         ),
-        DataCell(
-          _buildLatencyResult(
+        Expanded(
+          flex: 2,
+          child: _buildLatencyResult(
             min: vo.result.udpTestResult.min,
             max: vo.result.udpTestResult.max,
             average: vo.result.udpTestResult.average,
             lostRate: vo.result.udpTestResult.packageLostRate,
           ),
         ),
-        DataCell(
-          _buildLatencyResult(
+        Expanded(
+          flex: 2,
+          child: _buildLatencyResult(
             min: vo.result.dohTestResult.min,
             max: vo.result.dohTestResult.max,
             average: vo.result.dohTestResult.average,
             lostRate: vo.result.dohTestResult.packageLostRate,
           ),
         ),
-        DataCell(
-          Selector<DnsProvider, bool>(
-            builder: (context, isTesting, child) => TextButton(
-              onPressed: isTesting
-                  ? null
-                  : () {
-                      context.read<DnsProvider>().startSingleTest(vo);
-                    },
-              child: Text(l10n.test),
-            ),
-            selector: (context, dnsProvider) => dnsProvider.isTesting,
+        SizedBox(
+          width: 56,
+          child: TextButton(
+            onPressed: isTesting
+                ? null
+                : () {
+                    context.read<DnsProvider>().startSingleTest(vo);
+                  },
+            child: Text(l10n.test),
           ),
         ),
+        SizedBox(width: 38),
       ],
-      selected: vo.isSelected,
-      onSelectChanged: (newValue) {
-        context.read<DnsProvider>().updateSelected(vo, newValue ?? false);
-      },
     );
   }
 

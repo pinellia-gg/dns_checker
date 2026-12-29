@@ -70,6 +70,7 @@
   },
   "network_type": "网络类型",
   "network_type_colon": "网络类型:",
-  "search": "搜索"
-
+  "search": "搜索",
+  "no_available_test_target_change_filter": "无可用服务器，请修改过滤选项。",
+  "invalid_test_count": "测试次数必须大于0."
 }

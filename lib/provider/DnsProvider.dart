@@ -64,6 +64,22 @@ class DnsProvider extends ChangeNotifier {
 
   int get tableVersion => _tableVersion;
 
+  bool? get allSelectState {
+    if (filteredResolverVos.isEmpty) return false;
+
+    if (filteredResolverVos.every((vo) => vo.isSelected)) {
+      return true;
+    }
+
+    if (filteredResolverVos.any((vo) => vo.isSelected)) {
+      return null;
+    }
+
+    return false;
+  }
+
+  Timer? _tableRefreshTimer;
+
   DnsProvider() {
     _loadSavedConfig();
     prepareData();
@@ -77,13 +93,22 @@ class DnsProvider extends ChangeNotifier {
     _dnsCheckOptions = ConfigManager().getDnsCheckOptions();
   }
 
-  Future<void> startTest() async {
-    _notifyTestStarted();
-    _checkTestItems();
+  bool _validateTestOptions() {
+    if (_dnsCheckOptions.testCount <= 0) {
+      return false;
+    }
 
-    _clearOldData();
-    _updateFilterResult();
-    _notifyDataTableChanged();
+    return true;
+  }
+
+  Future<void> startTest() async {
+    if (!_validateTestOptions()) {
+      _sendSnackBarMsg(l10n.invalid_test_count, level: SnackBarMsgLevel.WARNING);
+      return;
+    }
+
+    _checkTestItems();
+    _notifyTestStarted();
 
     _requestStop = false;
 
@@ -114,6 +139,11 @@ class DnsProvider extends ChangeNotifier {
   }
 
   Future<void> startSingleTest(DnsResolverVo vo) async {
+    if (!_validateTestOptions()) {
+      _sendSnackBarMsg(l10n.invalid_test_count, level: SnackBarMsgLevel.WARNING);
+      return;
+    }
+
     _checkTestItems();
     _notifyTestStarted();
 
@@ -146,37 +176,25 @@ class DnsProvider extends ChangeNotifier {
     vo.result = DnsResolverTestResult();
   }
 
-  void _clearOldData() {
+  void _clearSelectFilteredServerHistoryResult() {
     for (final resolverVo in filteredResolverVos) {
+      if (!resolverVo.isSelected) continue;
+
       resolverVo.result = DnsResolverTestResult();
     }
   }
-
-  ///根据协议挨个协议测试
-  /*  Future<void> _startTestItems() async {
-    if (_testTcp) {
-      await _testServersProtocol(DnsProtocol.tcp);
-    }
-
-    if (_testUdp) {
-      await _testServersProtocol(DnsProtocol.udp);
-    }
-
-    if (_testDoH) {
-      await _testServersProtocol(DnsProtocol.doh);
-    }
-
-    return;
-  }*/
 
   ///根据服务器，依次测试
   Future<void> _testByServer() async {
     final testTasks = <_TestTask>[];
     var testServerSize = 0;
 
-    if (!_haveAnySelectMatchedServer()) _selectAllMatchedServers();
+    if (!_haveAnySelectInFilteredList()) _selectAllFilteredList();
 
-    for (final resolverVo in _dnsResolverVos) {
+    _clearSelectFilteredServerHistoryResult();
+    _notifyDataTableChanged();
+
+    for (final resolverVo in filteredResolverVos) {
       if (!resolverVo.isSelected) continue;
 
       if (_dnsCheckOptions.testTcp) {
@@ -206,7 +224,10 @@ class DnsProvider extends ChangeNotifier {
       testServerSize++;
     }
 
-    if (testTasks.isEmpty) return;
+    if (testTasks.isEmpty) {
+      _sendSnackBarMsg(l10n.no_available_test_target_change_filter, level: SnackBarMsgLevel.WARNING);
+      return;
+    }
 
     _totalTestSize = testServerSize;
     _testedVoSet.clear();
@@ -220,8 +241,7 @@ class DnsProvider extends ChangeNotifier {
         // 取到同一个任务。
         final task = testTasks[nextTaskIndex++];
         await _executeTestTask(task);
-        _updateFilterResult();
-        _notifyDataTableChanged();
+        _onTestResultChanged();
       }
     }
 
@@ -257,6 +277,9 @@ class DnsProvider extends ChangeNotifier {
 
     if (testTasks.isEmpty) return;
 
+    _totalTestSize = 1;
+    _testedVoSet.clear();
+
     var nextTaskIndex = 0;
     final workerCount = _dnsCheckOptions.threadCount.clamp(1, testTasks.length);
 
@@ -266,7 +289,7 @@ class DnsProvider extends ChangeNotifier {
         // 取到同一个任务。
         final task = testTasks[nextTaskIndex++];
         await _executeTestTask(task);
-        _notifyDataTableChanged();
+        _onTestResultChanged();
       }
     }
 
@@ -296,7 +319,7 @@ class DnsProvider extends ChangeNotifier {
         // 取到同一个任务。
         final task = testTasks[nextTaskIndex++];
         await _executeTestTask(task);
-        _notifyDataTableChanged();
+        _onTestResultChanged();
       }
     }
 
@@ -482,6 +505,15 @@ class DnsProvider extends ChangeNotifier {
     _notifyDataTableChanged();
   }
 
+  /// update all visible server item select status
+  void updateAllSelected(bool selected) {
+    for (DnsResolverVo vo in filteredResolverVos) {
+      vo.isSelected = selected;
+    }
+
+    _notifyDataTableChanged();
+  }
+
   void _notifyTestStarted() {
     isTesting = true;
     notifyListeners();
@@ -489,13 +521,18 @@ class DnsProvider extends ChangeNotifier {
 
   void _notifyTestFinished() {
     isTesting = false;
-    notifyListeners();
+    _tableRefreshTimer?.cancel();
+    _tableRefreshTimer = null;
+
+    if (_onlyShowAvailable) {
+      _updateFilterResult();
+    }
+
+    _notifyDataTableChanged();
   }
 
-
   void updateTestOptions(DnsCheckOptions options) {
-    bool filterChanged = false;
-    filterChanged =
+    final filterChanged =
         (_dnsCheckOptions.filterNoLog != options.filterNoLog) ||
         (_dnsCheckOptions.noContentFilter != options.noContentFilter) ||
         (_dnsCheckOptions.supportIPv4 != options.supportIPv4) ||
@@ -520,38 +557,14 @@ class DnsProvider extends ChangeNotifier {
     }
   }
 
-  bool _haveAnySelectServer() {
-    return _dnsResolverVos.any((vo) {
-      return vo.isSelected;
-    });
+  bool _haveAnySelectInFilteredList() {
+    return filteredResolverVos.any((vo) => vo.isSelected);
   }
 
-  bool _haveAnySelectMatchedServer() {
-    for (var vo in _dnsResolverVos) {
-      var matched = true;
-      if (!_isServerSatisfyFilter(vo)) continue;
-
-      if (matched && vo.isSelected) {
-        return true;
-      }
+  void _selectAllFilteredList() {
+    for (final vo in filteredResolverVos) {
+      vo.isSelected = true;
     }
-
-    return false;
-  }
-
-  void _selectAllMatchedServers() {
-    var count = 0;
-    for (var vo in _dnsResolverVos) {
-      var matched = true;
-      if (!_isServerSatisfyFilter(vo)) continue;
-
-      if (matched) {
-        vo.isSelected = true;
-        count++;
-      }
-    }
-
-    Logger.dLog("DNSProvider", "选择数量：$count");
   }
 
   void changeOnlyShowAvailable(bool newValue) {
@@ -572,9 +585,16 @@ class DnsProvider extends ChangeNotifier {
   }
 
   void updateSearchKey(String newKey) {
+    if (_searchKey == newKey) return;
+
     _searchKey = newKey;
+
     _updateFilterResult();
     _notifyDataTableChanged();
+  }
+
+  void _onTestResultChanged() {
+    _scheduleTableRefresh();
   }
 
   void _notifyDataTableChanged() {
@@ -582,9 +602,22 @@ class DnsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _scheduleTableRefresh() {
+    if (_tableRefreshTimer?.isActive ?? false) return;
+
+    _tableRefreshTimer = Timer(const Duration(milliseconds: 200), () {
+      if (_onlyShowAvailable) {
+        _updateFilterResult();
+      }
+
+      _notifyDataTableChanged();
+    });
+  }
+
   @override
   void dispose() {
     _messageController.close();
+    _tableRefreshTimer?.cancel();
     super.dispose();
   }
 }

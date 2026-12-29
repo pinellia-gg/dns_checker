@@ -132,6 +132,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get search => '搜索';
+
+  @override
+  String get no_available_test_target_change_filter => '无可用服务器，请修改过滤选项。';
+
+  @override
+  String get invalid_test_count => '测试次数必须大于0.';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -256,4 +262,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get search => '搜索';
+
+  @override
+  String get no_available_test_target_change_filter => '无可用服务器，请修改过滤选项。';
+
+  @override
+  String get invalid_test_count => '测试次数必须大于0.';
 }

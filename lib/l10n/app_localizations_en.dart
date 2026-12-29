@@ -133,4 +133,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get search => 'Search';
+
+  @override
+  String get no_available_test_target_change_filter =>
+      'No available test target, please change the filter.';
+
+  @override
+  String get invalid_test_count => 'Test Count must be greater than zero.';
 }

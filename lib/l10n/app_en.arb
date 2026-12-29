@@ -70,5 +70,7 @@
   },
   "network_type": "Network Type",
   "network_type_colon": "Network Type:",
-  "search": "Search"
+  "search": "Search",
+  "no_available_test_target_change_filter": "No available test target, please change the filter.",
+  "invalid_test_count": "Test Count must be greater than zero."
 }

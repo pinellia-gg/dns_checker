@@ -329,6 +329,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get search;
+
+  /// No description provided for @no_available_test_target_change_filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No available test target, please change the filter.'**
+  String get no_available_test_target_change_filter;
+
+  /// No description provided for @invalid_test_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Count must be greater than zero.'**
+  String get invalid_test_count;
 }
 
 class _AppLocalizationsDelegate
