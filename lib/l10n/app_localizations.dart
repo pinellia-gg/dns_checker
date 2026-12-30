@@ -341,6 +341,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test Count must be greater than zero.'**
   String get invalid_test_count;
+
+  /// No description provided for @updating_dns_server_list.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating dns server list...'**
+  String get updating_dns_server_list;
+
+  /// No description provided for @update_dns_server_list_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Update dns server list success'**
+  String get update_dns_server_list_success;
+
+  /// No description provided for @update_dns_server_list_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating dns server list failed'**
+  String get update_dns_server_list_failed;
 }
 
 class _AppLocalizationsDelegate

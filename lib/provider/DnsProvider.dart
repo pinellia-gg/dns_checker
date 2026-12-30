@@ -11,7 +11,7 @@ import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/DnsResolverExt.dart';
 import 'package:dns_checker/ext/ListExt.dart';
 import 'package:dns_checker/native/dns_hickory_ffi.dart';
-import 'package:dns_checker/repository/DnsDataReposifoty.dart';
+import 'package:dns_checker/repository/DnsDataRepository.dart';
 import 'package:dns_checker/util/Logger.dart';
 import 'package:dns_checker/vo/DnsResolverVo.dart';
 import 'package:flutter/cupertino.dart';
@@ -370,10 +370,14 @@ class DnsProvider extends ChangeNotifier {
     var isSuccess = true;
 
     if (timeDiff > Duration(days: 1).inMilliseconds) {
-      isSuccess = await _dnsRep.downloadFiles();
+      _sendSnackBarMsg(l10n.updating_dns_server_list);
+      isSuccess = await _dnsRep.downloadFilesFromMultiSource();
 
       if (isSuccess) {
         ConfigManager().save(ConfigConstants.KEY_LAST_DOWNLOAD_TIME, DateTime.now().millisecondsSinceEpoch);
+        _sendSnackBarMsg(l10n.update_dns_server_list_success, level: SnackBarMsgLevel.SUCCESS);
+      } else {
+        _sendSnackBarMsg(l10n.update_dns_server_list_failed, level: SnackBarMsgLevel.ERROR);
       }
     }
 

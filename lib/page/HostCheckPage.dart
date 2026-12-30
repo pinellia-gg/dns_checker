@@ -50,6 +50,8 @@ class _MainHomeState extends State<HostCheckPage> {
         color = Colors.yellow;
       } else if (msg.msgLevel == SnackBarMsgLevel.ERROR) {
         color = Colors.red;
+      } else if (msg.msgLevel == SnackBarMsgLevel.SUCCESS) {
+        color = Colors.green;
       }
 
       ScaffoldMessenger.of(context).showSnackBar(

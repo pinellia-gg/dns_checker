@@ -7,4 +7,4 @@ class SnackBarMessage {
   }
 }
 
-enum SnackBarMsgLevel { TIP, WARNING, ERROR }
+enum SnackBarMsgLevel { TIP, WARNING, ERROR, SUCCESS }

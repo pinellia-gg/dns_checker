@@ -44,4 +44,41 @@ class FileUtil {
 
     return content;
   }
+
+  static Future<bool> renameFolderTo(String oldPath, String newPath) async {
+    var success = true;
+
+    try {
+      await Directory(oldPath).rename(newPath);
+    } catch (e, stacktrace) {
+      Logger.eLog(tag, "rename from $oldPath to $newPath failed", error: e, stacktrace: stacktrace);
+      success = false;
+    }
+
+    return success;
+  }
+
+  static Future<bool> fileExist(String path) async {
+    return File(path).exists();
+  }
+
+  static Future<bool> dirExist(String path) async {
+    return Directory(path).exists();
+  }
+
+  static Future<bool> deleteFolder(String path, {bool recursive = true}) async {
+    var success = true;
+
+    try {
+      final dir = Directory(path);
+      if (await dir.exists()) {
+        await dir.delete(recursive: recursive);
+      }
+    } catch (e, stacktrace) {
+      Logger.eLog(tag, "read file $path failed", error: e, stacktrace: stacktrace);
+      success = false;
+    }
+
+    return success;
+  }
 }

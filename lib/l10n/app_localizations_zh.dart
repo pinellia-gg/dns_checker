@@ -138,6 +138,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get invalid_test_count => '测试次数必须大于0.';
+
+  @override
+  String get updating_dns_server_list => '正在更新DNS服务器列表...';
+
+  @override
+  String get update_dns_server_list_success => '更新DNS服务器列表成功';
+
+  @override
+  String get update_dns_server_list_failed => '更新DNS服务器列表失败';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -268,4 +277,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get invalid_test_count => '测试次数必须大于0.';
+
+  @override
+  String get updating_dns_server_list => '正在更新DNS服务器列表...';
+
+  @override
+  String get update_dns_server_list_success => '更新DNS服务器列表成功';
+
+  @override
+  String get update_dns_server_list_failed => '更新DNS服务器列表失败';
 }

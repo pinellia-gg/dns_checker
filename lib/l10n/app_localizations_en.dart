@@ -140,4 +140,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalid_test_count => 'Test Count must be greater than zero.';
+
+  @override
+  String get updating_dns_server_list => 'Updating dns server list...';
+
+  @override
+  String get update_dns_server_list_success => 'Update dns server list success';
+
+  @override
+  String get update_dns_server_list_failed => 'Updating dns server list failed';
 }
