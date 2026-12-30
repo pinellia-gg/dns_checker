@@ -848,6 +848,7 @@ class _MainHomeState extends State<HostCheckPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text("DoH:", style: TextStyle(fontWeight: FontWeight.bold)),
+                  SizedBox(width: 12),
                   SelectableText("https://${hostSet.first}/dns-query"),
                 ],
               ),
@@ -857,7 +858,8 @@ class _MainHomeState extends State<HostCheckPage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n.noLogging, style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(l10n.noLogging_colon, style: TextStyle(fontWeight: FontWeight.bold)),
+                SizedBox(width: 12),
                 if (noLog) Text(l10n.yes) else Text(l10n.no),
               ],
             ),
