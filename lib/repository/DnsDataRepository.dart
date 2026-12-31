@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:dns_checker/ext/ResponseExt.dart';
 import 'package:dns_checker/util/FileUtil.dart';
 import 'package:dns_checker/util/Logger.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 
 import '../native/dns_hickory_ffi.dart';
 
@@ -36,7 +38,35 @@ class DnsDataRepository {
 
   final _bridge = HickoryDnsBridge();
 
+  final String _assetsFolderPath = "assets/dnscrypt-resolvers/";
+
   DnsDataRepository();
+
+  Future<bool> isResolverFilesExist() async {
+    final resolverPath = "$_resolverDirPath${_fileNameList[0]}";
+    final minisigPath = "$_resolverDirPath${_fileNameList[1]}";
+
+    return await FileUtil.fileExist(resolverPath) && await FileUtil.fileExist(minisigPath);
+  }
+
+  Future<bool> copyAssetsToLocal() async {
+    var success = true;
+    Logger.dLog(tag, "copy assets to local...");
+    try {
+      await Directory(_resolverDirPath).create(recursive: true);
+
+      for (final fileName in _fileNameList) {
+        final data = await rootBundle.load("$_assetsFolderPath$fileName");
+        final file = File(p.join(_resolverDirPath, fileName));
+        await file.writeAsBytes(Uint8List.sublistView(data));
+      }
+    } catch (e, stacktrace) {
+      Logger.eLog(tag, "copy assets resolvers to local failed", error: e, stacktrace: stacktrace);
+      success = false;
+    }
+
+    return success;
+  }
 
   Future<bool> downloadFilesFromMultiSource() async {
     var allSuccess = false;

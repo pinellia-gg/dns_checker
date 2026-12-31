@@ -86,7 +86,25 @@ class DnsProvider extends ChangeNotifier {
   }
 
   Future<void> prepareData() async {
-    _dataReady = await _checkAndDownloadDnsData();
+    if (!await _dnsRep.isResolverFilesExist()) {
+      //first run
+      final copyRet = await _dnsRep.copyAssetsToLocal();
+
+      if (copyRet) {
+        await _loadResolversFromLocal();
+        _dataReady = true;
+        unawaited(_checkAndDownloadDnsData());
+      } else {
+        if (await _checkAndDownloadDnsData()) {
+          await _loadResolversFromLocal();
+          _dataReady = true;
+        }
+      }
+    } else {
+      await _loadResolversFromLocal();
+      _dataReady = true;
+      unawaited(_checkAndDownloadDnsData());
+    }
   }
 
   void _loadSavedConfig() {
@@ -381,13 +399,13 @@ class DnsProvider extends ChangeNotifier {
       }
     }
 
-    if (isSuccess) {
-      String content = await _dnsRep.readPublicResolversString();
-
-      _parseContent(content);
-    }
-
     return isSuccess;
+  }
+
+  Future<void> _loadResolversFromLocal() async {
+    String content = await _dnsRep.readPublicResolversString();
+
+    _parseContent(content);
   }
 
   void _checkTestItems() {
@@ -422,6 +440,10 @@ class DnsProvider extends ChangeNotifier {
       } else {
         dnsResolver?.description += line.trim();
       }
+    }
+
+    if (dnsResolver != null) {
+      resolvers.add(dnsResolver);
     }
 
     notifyServerDataChanged(resolvers);

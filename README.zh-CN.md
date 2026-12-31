@@ -12,7 +12,7 @@
 2. 打开解压后的文件夹，双击 `dns_checker.exe`。请保留与程序同目录的 `dns_checker_core.dll`。
 3. 勾选要测试的 DNS 协议；按需调整查询域名、超时、线程数和测试次数，然后开始测试。结果表会显示各解析器的响应延迟和失败率。
 
-首次开始测试时，程序会自动下载解析器清单。请使用你拥有或明确获授权查询的域名，避免使用敏感域名。
+DNS Checker 内置了解析器清单，首次测速无需等待下载。请使用你拥有或明确获授权查询的域名，避免使用敏感域名。
 
 ![DNS Checker 主界面](assets/screenshots/main_screenshot_zh.png)
 
@@ -57,16 +57,18 @@ Linux 构建时，请自行编译 `rust` 目录生成的 `libdns_checker_core.so
 
 ## 使用与本地数据
 
-首次测试时，程序会下载解析器清单；之后最多每 24 小时检查并更新一次。数据来源为 [DNSCrypt/dnscrypt-resolvers](https://github.com/DNSCrypt/dnscrypt-resolvers) 的 `v3/public-resolvers.md` 及其签名文件。
+程序启动时优先读取本地缓存。首次启动或缓存中缺少清单或签名文件时，程序会将内置的 [DNSCrypt 解析器清单](https://github.com/DNSCrypt/dnscrypt-resolvers) 和签名文件一起复制到本地缓存。
+
+如果没有成功下载的记录，或距上次成功下载已超过 24 小时，程序会在启动后自动检查更新。**后台下载的新清单在下次启动时生效**，不会影响当前的勾选项、正在进行的测速或已有结果。即使更新失败，仍可使用已加载的清单。
 
 程序以**当前工作目录**为基础保存以下本地文件，这些内容已被 Git 忽略：
 
 | 路径 | 内容 |
 | --- | --- |
 | `config.json` | 查询域名、超时、并发数、筛选项和上次更新记录 |
-| `data/dnscrypt-resolvers/` | 下载的 DNSCrypt 解析器清单与签名文件 |
+| `data/dnscrypt-resolvers/` | 缓存的 DNSCrypt 解析器清单（`public-resolvers.md`）与签名文件（`public-resolvers.md.minisig`） |
 
-删除这两个路径即可清除本地配置和下载的清单；下次测试会重新获取所需数据。不要将包含个人测试配置的 `config.json` 提交到仓库。
+退出程序后删除 `data/dnscrypt-resolvers/`，下次启动时程序会恢复内置清单。如需同时重置个人设置和更新记录，再删除 `config.json`。不要将包含个人测试配置的 `config.json` 提交到仓库。
 
 ## 隐私说明
 
@@ -79,9 +81,9 @@ Linux 构建时，请自行编译 `rust` 目录生成的 `libdns_checker_core.so
 
 ### 程序会访问哪些服务
 
-1. **解析器清单下载**：首次测试及后续更新时，程序会访问 GitHub 的 `raw.githubusercontent.com` 下载上述公共清单。这会向 GitHub 暴露你的 IP 地址、访问时间及通常的 HTTPS 请求元数据，具体处理方式受 GitHub 的隐私政策约束。
+1. **解析器清单更新**可能在测速前就已开始。程序先从 `raw.githubusercontent.com` 下载清单和签名文件，失败后依次尝试 `download.dnscrypt.info` 和 `cdn.jsdelivr.net`。实际访问的各个服务都能看到你的 IP 地址、访问时间及常规 HTTPS 请求元数据。
 2. **DNS 测试请求**：程序会把你设置的查询域名、测试时间以及网络源 IP 直接发送给每个参与测试的 DNS 服务商。服务商还可能从网络层获取连接元数据。UDP/TCP DNS 查询通常不加密；DoH 使用 HTTPS 传输，但仍会向所连接的 DoH 服务商暴露查询内容与连接元数据。
-3. **本地保存**：查询域名和测试偏好会保存在 `config.json`；下载的解析器清单保存在 `data/`。这些文件默认不会上传或同步。
+3. **本地存储**包括 `config.json` 中的查询域名和测试偏好，以及 `data/` 中缓存的解析器清单。程序不会上传或同步这些文件。
 
 ### 重要限制
 
@@ -116,6 +118,6 @@ Pop-Location
 
 ## 许可证
 
-本项目采用 [MIT License](LICENSE) 开源。
+DNS Checker 采用 [MIT License](LICENSE) 开源。
 
-解析器清单及其相关声明由其上游项目维护，请同时遵守 [dnscrypt-resolvers](https://github.com/DNSCrypt/dnscrypt-resolvers) 的许可与使用条款。
+内置清单和签名文件取自 Frank Denis 及其他贡献者维护的 [DNSCrypt 解析器清单](https://github.com/DNSCrypt/dnscrypt-resolvers)，未经修改，采用 [CC BY 4.0](assets/dnscrypt-resolvers/LICENSE.txt) 许可协议。

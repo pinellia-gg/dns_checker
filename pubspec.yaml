@@ -34,6 +34,7 @@ dependencies:
   dio: ^5.11.0
   json_annotation: ^4.12.0
   ffi: ^2.1.4
+  path: ^1.9.1
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -76,6 +77,7 @@ flutter:
 
   assets:
    - assets/icons/
+   - assets/dnscrypt-resolvers/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

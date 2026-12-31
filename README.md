@@ -12,7 +12,7 @@ A Flutter desktop application for testing the reachability and response latency 
 2. Open the extracted folder and double-click `dns_checker.exe`. Keep `dns_checker_core.dll` in the same folder as the executable.
 3. Select the DNS protocols to test, adjust the domain, timeout, thread count, or attempts if needed, then start the test. The results table shows the response latency and failure rate for each resolver.
 
-The resolver list is downloaded automatically the first time a test starts. Use a domain you own or are authorized to query, and avoid sensitive domains.
+DNS Checker includes a resolver list, so you can start your first test without waiting for a download. Use a domain you own or are authorized to query, and avoid sensitive domains.
 
 ![DNS Checker main window](assets/screenshots/main_screenshot_en.png)
 
@@ -57,16 +57,18 @@ For Linux, build the `rust` directory to produce `libdns_checker_core.so` and di
 
 ## Use and local data
 
-The resolver list is downloaded when the first test runs, then checked for updates at most once every 24 hours. Its source is `v3/public-resolvers.md` and its signature file from [DNSCrypt/dnscrypt-resolvers](https://github.com/DNSCrypt/dnscrypt-resolvers).
+At startup, DNS Checker loads the cached resolver list. On first launch, or if either the list or its signature file is missing, it copies both files from the bundled [DNSCrypt resolver lists](https://github.com/DNSCrypt/dnscrypt-resolvers) to the local cache.
+
+If there is no record of a successful download or the last one was more than 24 hours ago, DNS Checker checks for updates in the background at startup. **Background updates take effect on the next launch.** They leave your selections, running tests, and results untouched. If the update fails, you can keep using the loaded list.
 
 The application stores the following local files relative to its **current working directory**. They are ignored by Git:
 
 | Path | Contents |
 | --- | --- |
 | `config.json` | Query domain, timeout, concurrency, filters, and the last-update record |
-| `data/dnscrypt-resolvers/` | Downloaded DNSCrypt resolver list and signature file |
+| `data/dnscrypt-resolvers/` | Cached DNSCrypt resolver list (`public-resolvers.md`) and signature (`public-resolvers.md.minisig`) |
 
-Delete these paths to clear local settings and downloaded data; the required data will be fetched again on the next test. Do not commit a `config.json` that contains your personal test settings.
+To reset the list, close DNS Checker and delete `data/dnscrypt-resolvers/`. The next launch restores the bundled copy. Delete `config.json` as well to reset your settings and update history. Do not commit a `config.json` that contains your personal test settings.
 
 ## Privacy notice
 
@@ -79,9 +81,9 @@ This section describes the network and local-data behavior of the current code v
 
 ### Services the application contacts
 
-1. **Resolver-list download:** On the first test and later updates, the application retrieves the public list from GitHub's `raw.githubusercontent.com`. This exposes your IP address, time of access, and ordinary HTTPS request metadata to GitHub; GitHub's privacy policy applies.
+1. **Resolver list updates** can start before you run a test. DNS Checker requests the list and its signature from `raw.githubusercontent.com`. If the download fails, it tries `download.dnscrypt.info` and then `cdn.jsdelivr.net`. Each service contacted can see your IP address, the time of access, and standard HTTPS request metadata.
 2. **DNS test requests:** The application sends your chosen query domain, and the connection's source IP and timing, directly to every DNS provider under test. Providers may also observe connection metadata at the network layer. UDP/TCP DNS is generally unencrypted; DoH uses HTTPS, but the connected DoH provider can still see the query and connection metadata.
-3. **Local storage:** The query domain and test preferences are saved in `config.json`; the downloaded resolver list is saved in `data/`. These files are not uploaded or synchronized by the application.
+3. **Local storage** includes the query domain and test preferences in `config.json` and the cached resolver list in `data/`. The application does not upload or synchronize these files.
 
 ### Important limitations
 
@@ -116,6 +118,6 @@ Bug reports, suggestions, and documentation corrections are welcome through [Iss
 
 ## License
 
-This project is released under the [MIT License](LICENSE).
+DNS Checker is released under the [MIT License](LICENSE).
 
-The resolver list and its attributes are maintained by the upstream project. Please also comply with the license and terms of [dnscrypt-resolvers](https://github.com/DNSCrypt/dnscrypt-resolvers).
+The bundled resolver list and signature are an unmodified snapshot of the [DNSCrypt resolver lists](https://github.com/DNSCrypt/dnscrypt-resolvers), maintained by Frank Denis and contributors. These files are licensed under [CC BY 4.0](assets/dnscrypt-resolvers/LICENSE.txt).
