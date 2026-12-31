@@ -14,11 +14,11 @@ class DnsCheckOptions {
 
   int testCount = 3;
 
-  bool testTcp = false;
+  bool testTcp = true;
 
-  bool testUdp = false;
+  bool testUdp = true;
 
-  bool testDoH = false;
+  bool testDoH = true;
 
   bool filterNoLog = false;
 
@@ -63,6 +63,9 @@ class DnsCheckOptions {
     final options = _$DnsCheckOptionsFromJson(json);
     if (options.domain.trim().isEmpty) {
       options.domain = defaultDomain;
+    }
+    if (!options.testTcp && !options.testUdp && !options.testDoH) {
+      options.testTcp = options.testUdp = options.testDoH = true;
     }
     return options;
   }

@@ -588,71 +588,68 @@ class _MainHomeState extends State<HostCheckPage> {
     final dnsProvider = context.read<DnsProvider>();
     final l10n = AppLocalizations.of(context)!;
 
-    var filterRow = Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(l10n.testItems, style: TextStyle(fontWeight: FontWeight.bold)),
-        Selector<DnsProvider, ({bool isTestStarted, bool testTcp})>(
-          selector: (context, dnsProvider) =>
-              (isTestStarted: dnsProvider.isTesting, testTcp: dnsProvider.dnsCheckOptions.testTcp),
-          builder: (context, state, child) {
-            debugPrint('TCP Checkbox build');
-
-            return Checkbox(
+    final filterRow = Selector<DnsProvider, ({bool isTestStarted, bool testTcp, bool testUdp, bool testDoH})>(
+      builder: (context, state, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(l10n.testItems, style: TextStyle(fontWeight: FontWeight.bold)),
+            //tcp
+            Checkbox(
               value: state.testTcp,
               onChanged: state.isTestStarted
                   ? null
-                  : (it) {
-                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testTcp: it == true));
+                  : (newValue) {
+                      if (newValue == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testTcp: true));
+                      } else if (state.testUdp || state.testDoH) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testTcp: false));
+                      }
                     },
-            );
-          },
-        ),
-        Text("TCP"),
+            ),
+            Text("TCP"),
 
-        SizedBox(width: 12),
-
-        SizedBox(width: 4),
-        Selector<DnsProvider, ({bool isTestStarted, bool testUdp})>(
-          selector: (context, dnsProvider) =>
-              (isTestStarted: dnsProvider.isTesting, testUdp: dnsProvider.dnsCheckOptions.testUdp),
-          builder: (context, state, child) {
-            debugPrint('UDP Checkbox build');
-
-            return Checkbox(
+            SizedBox(width: 16),
+            //udp
+            Checkbox(
               value: state.testUdp,
               onChanged: state.isTestStarted
                   ? null
-                  : (it) {
-                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testUdp: it == true));
+                  : (newValue) {
+                      if (newValue == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testUdp: true));
+                      } else if (state.testTcp || state.testDoH) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testUdp: false));
+                      }
                     },
-            );
-          },
-        ),
-        Text("UDP"),
+            ),
+            Text("UDP"),
 
-        SizedBox(width: 12),
-
-        SizedBox(width: 4),
-        Selector<DnsProvider, ({bool isTestStarted, bool testDoH})>(
-          selector: (context, dnsProvider) =>
-              (isTestStarted: dnsProvider.isTesting, testDoH: dnsProvider.dnsCheckOptions.testDoH),
-          builder: (context, state, child) {
-            debugPrint('DOH Checkbox build');
-
-            return Checkbox(
+            SizedBox(width: 16),
+            //doh
+            Checkbox(
               value: state.testDoH,
               onChanged: state.isTestStarted
                   ? null
-                  : (it) {
-                      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testDoH: it == true));
+                  : (newValue) {
+                      if (newValue == true) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testDoH: true));
+                      } else if (state.testTcp || state.testUdp) {
+                        dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(testDoH: false));
+                      }
                     },
-            );
-          },
-        ),
-        Text("DoH"),
-      ],
+            ),
+            Text("DoH"),
+          ],
+        );
+      },
+      selector: (context, dnsProvider) => (
+        isTestStarted: dnsProvider.isTesting,
+        testTcp: dnsProvider.dnsCheckOptions.testTcp,
+        testUdp: dnsProvider.dnsCheckOptions.testUdp,
+        testDoH: dnsProvider.dnsCheckOptions.testDoH,
+      ),
     );
 
     return Container(
