@@ -147,6 +147,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get update_dns_server_list_failed => '更新DNS服务器列表失败';
+
+  @override
+  String get invalid_thread_count => '测试线程数必须大于0.';
+
+  @override
+  String get timeout_must_be_greater_than_zero => '超时时间必须大于0.';
+
+  @override
+  String get test_domain_must_not_be_empty => '测试域名不能为空.';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -286,4 +295,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get update_dns_server_list_failed => '更新DNS服务器列表失败';
+
+  @override
+  String get invalid_thread_count => '测试线程数必须大于0.';
+
+  @override
+  String get timeout_must_be_greater_than_zero => '超时时间必须大于0.';
+
+  @override
+  String get test_domain_must_not_be_empty => '测试域名不能为空.';
 }

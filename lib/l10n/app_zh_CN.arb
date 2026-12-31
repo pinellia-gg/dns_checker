@@ -74,5 +74,8 @@
   "invalid_test_count": "测试次数必须大于0.",
   "updating_dns_server_list": "正在更新DNS服务器列表...",
   "update_dns_server_list_success": "更新DNS服务器列表成功",
-  "update_dns_server_list_failed": "更新DNS服务器列表失败"
+  "update_dns_server_list_failed": "更新DNS服务器列表失败",
+  "invalid_thread_count": "测试线程数必须大于0.",
+  "timeout_must_be_greater_than_zero": "超时时间必须大于0.",
+  "test_domain_must_not_be_empty": "测试域名不能为空."
 }

@@ -75,5 +75,8 @@
   "invalid_test_count": "Test Count must be greater than zero.",
   "updating_dns_server_list": "Updating dns server list...",
   "update_dns_server_list_success": "Update dns server list success",
-  "update_dns_server_list_failed": "Updating dns server list failed"
+  "update_dns_server_list_failed": "Updating dns server list failed",
+  "invalid_thread_count": "Thread count must be greater than zero.",
+  "timeout_must_be_greater_than_zero": "Timeout must be greater than zero.",
+  "test_domain_must_not_be_empty": "test domain must not be empty."
 }

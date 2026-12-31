@@ -112,7 +112,23 @@ class DnsProvider extends ChangeNotifier {
   }
 
   bool _validateTestOptions() {
+    if (_dnsCheckOptions.domain.isEmpty) {
+      _sendSnackBarMsg(l10n.test_domain_must_not_be_empty, level: SnackBarMsgLevel.WARNING);
+      return false;
+    }
+
+    if (_dnsCheckOptions.timeoutMs <= 0) {
+      _sendSnackBarMsg(l10n.timeout_must_be_greater_than_zero, level: SnackBarMsgLevel.WARNING);
+      return false;
+    }
+
+    if (_dnsCheckOptions.threadCount <= 0) {
+      _sendSnackBarMsg(l10n.invalid_thread_count, level: SnackBarMsgLevel.WARNING);
+      return false;
+    }
+
     if (_dnsCheckOptions.testCount <= 0) {
+      _sendSnackBarMsg(l10n.invalid_test_count, level: SnackBarMsgLevel.WARNING);
       return false;
     }
 
@@ -121,7 +137,6 @@ class DnsProvider extends ChangeNotifier {
 
   Future<void> startTest() async {
     if (!_validateTestOptions()) {
-      _sendSnackBarMsg(l10n.invalid_test_count, level: SnackBarMsgLevel.WARNING);
       return;
     }
 
@@ -158,7 +173,6 @@ class DnsProvider extends ChangeNotifier {
 
   Future<void> startSingleTest(DnsResolverVo vo) async {
     if (!_validateTestOptions()) {
-      _sendSnackBarMsg(l10n.invalid_test_count, level: SnackBarMsgLevel.WARNING);
       return;
     }
 

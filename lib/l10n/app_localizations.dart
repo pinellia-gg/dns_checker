@@ -359,6 +359,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updating dns server list failed'**
   String get update_dns_server_list_failed;
+
+  /// No description provided for @invalid_thread_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread count must be greater than zero.'**
+  String get invalid_thread_count;
+
+  /// No description provided for @timeout_must_be_greater_than_zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout must be greater than zero.'**
+  String get timeout_must_be_greater_than_zero;
+
+  /// No description provided for @test_domain_must_not_be_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'test domain must not be empty.'**
+  String get test_domain_must_not_be_empty;
 }
 
 class _AppLocalizationsDelegate

@@ -149,4 +149,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get update_dns_server_list_failed => 'Updating dns server list failed';
+
+  @override
+  String get invalid_thread_count => 'Thread count must be greater than zero.';
+
+  @override
+  String get timeout_must_be_greater_than_zero =>
+      'Timeout must be greater than zero.';
+
+  @override
+  String get test_domain_must_not_be_empty => 'test domain must not be empty.';
 }

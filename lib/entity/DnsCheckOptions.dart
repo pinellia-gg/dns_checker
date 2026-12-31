@@ -4,7 +4,9 @@ part 'DnsCheckOptions.g.dart';
 
 @JsonSerializable()
 class DnsCheckOptions {
-  String domain = "";
+  static const String defaultDomain = "www.google.com";
+
+  String domain = defaultDomain;
 
   int timeoutMs = 3000;
 
@@ -57,7 +59,13 @@ class DnsCheckOptions {
     return option;
   }
 
-  factory DnsCheckOptions.fromJson(Map<String, dynamic> json) => _$DnsCheckOptionsFromJson(json);
+  factory DnsCheckOptions.fromJson(Map<String, dynamic> json) {
+    final options = _$DnsCheckOptionsFromJson(json);
+    if (options.domain.trim().isEmpty) {
+      options.domain = defaultDomain;
+    }
+    return options;
+  }
 
   Map<String, dynamic> toJson() => _$DnsCheckOptionsToJson(this);
 }

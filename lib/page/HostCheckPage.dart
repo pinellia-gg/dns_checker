@@ -1,3 +1,4 @@
+import 'package:dns_checker/entity/DnsCheckOptions.dart';
 import 'package:dns_checker/entity/SnackBarMessage.dart';
 import 'package:dns_checker/ext/StringExt.dart';
 import 'package:dns_checker/l10n/app_localizations.dart';
@@ -451,7 +452,7 @@ class _MainHomeState extends State<HostCheckPage> {
                     ),
                   ),
                   hint: Text(
-                    "www.google.com",
+                    DnsCheckOptions.defaultDomain,
                     style: TextStyle(color: Colors.grey),
                     textAlign: TextAlign.center,
                   ),
@@ -764,7 +765,10 @@ class _MainHomeState extends State<HostCheckPage> {
   void _addObservers() {
     final dnsProvider = context.read<DnsProvider>();
     _domainEditCtrl.addListener(() {
-      dnsProvider.updateTestOptions(dnsProvider.dnsCheckOptions.copyWith(domain: _domainEditCtrl.text.trim()));
+      final newDomain = _domainEditCtrl.text.trim();
+      dnsProvider.updateTestOptions(
+        dnsProvider.dnsCheckOptions.copyWith(domain: newDomain.isNotEmpty ? newDomain : DnsCheckOptions.defaultDomain),
+      );
     });
 
     _threadCountCtrl.addListener(() {
