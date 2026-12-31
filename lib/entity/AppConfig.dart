@@ -8,16 +8,6 @@ part 'AppConfig.g.dart';
 
 @JsonSerializable()
 class AppConfig {
-  String testDomain = "www.google.com";
-  int singleProtocolTimeout = 2;
-  int testThreads = 3;
-  int testCount = 3;
-  bool testTCP = true;
-  bool testUDP = true;
-  bool testDoH = true;
-  bool noLog = false;
-  bool noFilter = false;
-  int lastDownloadDataTime = 0;
   Map<String,String> data = HashMap();
   DnsCheckOptions dnsCheckOptions = DnsCheckOptions();
 
